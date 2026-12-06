@@ -66,4 +66,10 @@ export interface AdminStatus {
   isServerAdmin?: boolean;
 }
 
+export interface MemberEmailMapping {
+  id: string;
+  memberName: string;
+  email: string;
+}
+
 export type ThemeMode = 'dark' | 'cream';

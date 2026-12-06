@@ -154,6 +154,9 @@
         "seeded": {
           "type": "boolean"
         },
+        "restrictToTeamEmails": {
+          "type": "boolean"
+        },
         "updatedByUid": {
           "type": "string",
           "minLength": 1,
@@ -169,9 +172,37 @@
         "leadsTarget",
         "pinConfigured",
         "seeded",
+        "restrictToTeamEmails",
         "updatedByUid",
         "updatedAt"
       ]
+    },
+    "MemberEmail": {
+      "title": "MemberEmail",
+      "description": "Maps an authorized team member Gmail address to their Day Shift name.",
+      "type": "object",
+      "properties": {
+        "memberName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["memberName", "email", "updatedByUid", "updatedAt"]
     },
     "AdminSecretConfig": {
       "title": "AdminSecretConfig",
@@ -238,6 +269,10 @@
     "/admins/{adminUid}": {
       "schema": { "$ref": "#/entities/AdminRecord" },
       "description": "Delegated admin access records."
+    },
+    "/member_emails/{entryId}": {
+      "schema": { "$ref": "#/entities/MemberEmail" },
+      "description": "Protected Gmail-to-member mappings managed by Admin."
     }
   }
 }

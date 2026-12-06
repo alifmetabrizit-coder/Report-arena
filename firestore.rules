@@ -84,12 +84,23 @@ service cloud.firestore {
     }
 
     function isValidAppSettings(data) {
-      return data.keys().hasAll(['postsTarget', 'leadsTarget', 'pinConfigured', 'seeded', 'updatedByUid', 'updatedAt']) &&
-      data.keys().hasOnly(['postsTarget', 'leadsTarget', 'pinConfigured', 'seeded', 'updatedByUid', 'updatedAt']) &&
+      return data.keys().hasAll(['postsTarget', 'leadsTarget', 'pinConfigured', 'seeded', 'restrictToTeamEmails', 'updatedByUid', 'updatedAt']) &&
+      data.keys().hasOnly(['postsTarget', 'leadsTarget', 'pinConfigured', 'seeded', 'restrictToTeamEmails', 'updatedByUid', 'updatedAt']) &&
       data.postsTarget is int && data.postsTarget >= 1 && data.postsTarget <= 9999 &&
       data.leadsTarget is int && data.leadsTarget >= 1 && data.leadsTarget <= 9999 &&
       data.pinConfigured is bool &&
       data.seeded is bool &&
+      data.restrictToTeamEmails is bool &&
+      data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMemberEmail(data) {
+      return data.keys().hasAll(['memberName', 'email', 'updatedByUid', 'updatedAt']) &&
+      data.keys().hasOnly(['memberName', 'email', 'updatedByUid', 'updatedAt']) &&
+      data.memberName is string && data.memberName.size() >= 1 && data.memberName.size() <= 40 &&
+      data.email is string && data.email.size() >= 5 && data.email.size() <= 120 &&
+      data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
       data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
       data.updatedAt is timestamp;
     }
@@ -187,8 +198,25 @@ service cloud.firestore {
         isValidAppSettings(incoming()) &&
         incoming().updatedByUid == request.auth.uid &&
         incoming().updatedAt == request.time &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['postsTarget', 'leadsTarget', 'pinConfigured', 'seeded', 'updatedByUid', 'updatedAt']);
+        incoming().diff(existing()).affectedKeys().hasOnly(['postsTarget', 'leadsTarget', 'pinConfigured', 'seeded', 'restrictToTeamEmails', 'updatedByUid', 'updatedAt']);
       allow delete: if false;
+    }
+
+    // Protected Gmail-to-member mappings (PII isolated to owner or Admin)
+    match /member_emails/{entryId} {
+      allow get: if isValidId(entryId) && (
+        isAdmin() ||
+        (isVerifiedUser() && existing().email == request.auth.token.email.lower())
+      );
+      allow list: if isAdmin() || (
+        isVerifiedUser() && resource.data.email == request.auth.token.email.lower()
+      );
+      allow create, update: if isAdmin() &&
+        isValidId(entryId) &&
+        isValidMemberEmail(incoming()) &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(entryId);
     }
 
     // Admin PIN secret config (isolated from general settings)

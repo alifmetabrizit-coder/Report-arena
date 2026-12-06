@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useMemo, useState} from 'react';
-import {AlertCircle, CheckCircle2, Loader2, Users} from 'lucide-react';
+import {AlertCircle, CheckCircle2, Loader2, LogOut, ShieldAlert, Users} from 'lucide-react';
 import {onAuthStateChanged, signOut, type User} from 'firebase/auth';
 import {
   collection,
@@ -19,6 +19,7 @@ import type {
   AdminStatus,
   DailyReport,
   DailyTargets,
+  MemberEmailMapping,
   ReportMetrics,
   ThemeMode,
   UserProfile,
@@ -32,7 +33,9 @@ import {
   readAdminPinHash,
   saveAdminPinAndSettings,
   saveAppTargets,
+  saveMemberEmailsBatch,
   saveProfileToFirestore,
+  saveRestrictTeamEmailsSetting,
   seedInitialDayShiftTeam,
   submitReportToFirestore,
   toSafeInt,
@@ -136,10 +139,14 @@ export default function App() {
     leadsTarget: DEFAULT_TARGETS.leadsTarget,
     pinConfigured: false,
     seeded: false,
+    restrictToTeamEmails: false,
   });
   const [isServerAdmin, setIsServerAdmin] = useState<boolean>(false);
   const [storedPinHash, setStoredPinHash] = useState<string | null>(null);
   const [isPinUnlocked, setIsPinUnlocked] = useState<boolean>(false);
+  const [memberEmails, setMemberEmails] = useState<MemberEmailMapping[]>([]);
+  const [myMappedMemberName, setMyMappedMemberName] = useState<string | null>(null);
+  const [emailCheckReady, setEmailCheckReady] = useState<boolean>(false);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSubmittingQuick, setIsSubmittingQuick] = useState<boolean>(false);
@@ -191,6 +198,9 @@ export default function App() {
         setIsServerAdmin(false);
         setStoredPinHash(null);
         setIsPinUnlocked(false);
+        setMemberEmails([]);
+        setMyMappedMemberName(null);
+        setEmailCheckReady(false);
         setAllReports([]);
         setProfiles({});
         setIsLoading(false);
@@ -338,6 +348,7 @@ export default function App() {
             ),
             pinConfigured: Boolean(raw.pinConfigured),
             seeded: Boolean(raw.seeded),
+            restrictToTeamEmails: Boolean(raw.restrictToTeamEmails),
           });
         }
       },
@@ -346,12 +357,80 @@ export default function App() {
       },
     );
 
+    const normalizedEmail = userEmail.trim().toLowerCase();
+    let unsubMyEmail: (() => void) | undefined;
+    if (normalizedEmail) {
+      const myEmailQuery = query(
+        collection(db, 'member_emails'),
+        where('email', '==', normalizedEmail),
+        limit(1),
+      );
+      unsubMyEmail = onSnapshot(
+        myEmailQuery,
+        (snapshot) => {
+          if (!snapshot.empty) {
+            const data = snapshot.docs[0].data() as {memberName?: string};
+            setMyMappedMemberName(data.memberName?.trim() || null);
+          } else {
+            setMyMappedMemberName(null);
+          }
+          setEmailCheckReady(true);
+        },
+        (error) => {
+          setEmailCheckReady(true);
+          handleFirestoreError(error, OperationType.LIST, 'member_emails');
+        },
+      );
+    } else {
+      setEmailCheckReady(true);
+    }
+
     return () => {
       unsubReports();
       unsubProfiles();
       unsubSettings();
+      unsubMyEmail?.();
     };
-  }, [authReady, uid, emailVerified]);
+  }, [authReady, uid, userEmail, emailVerified]);
+
+  // Admin-only full team email roster listener
+  useEffect(() => {
+    if (!authReady || !uid || !emailVerified || !isServerAdmin) {
+      setMemberEmails([]);
+      return;
+    }
+    const allEmailsQuery = query(collection(db, 'member_emails'), limit(50));
+    const unsubscribe = onSnapshot(
+      allEmailsQuery,
+      (snapshot) => {
+        const list: MemberEmailMapping[] = snapshot.docs.map((d) => {
+          const raw = d.data() as {memberName?: string; email?: string};
+          return {
+            id: d.id,
+            memberName: raw.memberName || d.id,
+            email: raw.email || '',
+          };
+        });
+        setMemberEmails(list);
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, 'member_emails');
+      },
+    );
+    return unsubscribe;
+  }, [authReady, uid, emailVerified, isServerAdmin]);
+
+  // Auto-select team member profile matching signed-in Gmail
+  useEffect(() => {
+    if (!myMappedMemberName) return;
+    if (isServerAdmin && isPinUnlocked) return;
+    if (userName.toLowerCase() !== myMappedMemberName.toLowerCase()) {
+      setUserName(myMappedMemberName);
+      const url = new URL(window.location.href);
+      url.searchParams.set('user', myMappedMemberName);
+      window.history.replaceState({}, '', url.toString());
+    }
+  }, [myMappedMemberName, isServerAdmin, isPinUnlocked, userName]);
 
   // Apply active user's latest saved report metrics once on first data load
   useEffect(() => {
@@ -714,6 +793,34 @@ export default function App() {
     }
   };
 
+  const handleSaveMemberEmails = async (
+    entries: Array<{memberName: string; email: string}>,
+  ) => {
+    if (!uid || !adminStatus.isAdmin) {
+      handleRequireAdmin();
+      return;
+    }
+    await saveMemberEmailsBatch(uid, entries);
+    showToast('টিম সদস্যদের Gmail লিস্ট স্থায়ীভাবে সেভ হয়েছে!');
+  };
+
+  const handleToggleRestrictEmails = async (nextValue: boolean) => {
+    if (!uid || !adminStatus.isAdmin) {
+      handleRequireAdmin();
+      return;
+    }
+    try {
+      await saveRestrictTeamEmailsSetting(uid, nextValue, appSettings);
+      showToast(
+        nextValue
+          ? 'এখন শুধুমাত্র যুক্ত Gmail গুলোই অ্যাপে ঢুকতে পারবে।'
+          : 'সব ভেরিফাইড Google অ্যাকাউন্টের জন্য উন্মুক্ত করা হয়েছে।',
+      );
+    } catch {
+      showToast('সেটিংস সেভ করতে সমস্যা হয়েছে', 'error');
+    }
+  };
+
   if (!authReady) {
     return (
       <div className="min-h-screen bg-[#0B0F17] text-slate-100 flex items-center justify-center">
@@ -724,6 +831,39 @@ export default function App() {
 
   if (!firebaseUser) {
     return <AuthScreen pendingUserName={userName} />;
+  }
+
+  if (
+    appSettings.restrictToTeamEmails &&
+    !isServerAdmin &&
+    emailCheckReady &&
+    !myMappedMemberName
+  ) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 flex items-center justify-center p-4">
+        <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xl space-y-5 text-center">
+          <div className="mx-auto h-12 w-12 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
+            <ShieldAlert className="w-6 h-6 text-amber-500" />
+          </div>
+          <div className="space-y-2">
+            <h1 className="text-lg font-extrabold text-slate-900 dark:text-white">
+              টিম অনুমতি প্রয়োজন
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              আপনার <strong className="text-slate-900 dark:text-white">{userEmail}</strong> অ্যাকাউন্টটি এখনো ডে-শিফট টিম লিস্টে যুক্ত করা হয়নি। অনুগ্রহ করে অ্যাডমিন <strong className="text-[#2563EB] dark:text-sky-400">Alif</strong>-কে আপনার Gmail টি যুক্ত করতে বলুন।
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleSignOutGoogle}
+            className="press-feedback w-full h-11 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>অন্য Google অ্যাকাউন্ট দিয়ে লগইন করুন</span>
+          </button>
+        </div>
+      </div>
+    );
   }
 
   const activeUserAvatar = profiles[userName.toLowerCase()]?.avatar;
@@ -905,10 +1045,15 @@ export default function App() {
         open={adminModalOpen}
         adminStatus={adminStatus}
         userEmail={userEmail}
+        knownUsers={knownUsers}
+        memberEmails={memberEmails}
+        restrictToTeamEmails={appSettings.restrictToTeamEmails}
         onClose={() => setAdminModalOpen(false)}
         onSetupAdminPin={handleSetupAdminPin}
         onLoginAdminPin={handleLoginAdminPin}
         onChangeAdminPin={handleChangeAdminPin}
+        onSaveMemberEmails={handleSaveMemberEmails}
+        onToggleRestrictEmails={handleToggleRestrictEmails}
         onLogoutAdmin={handleLogoutAdmin}
         onSignOutGoogle={handleSignOutGoogle}
       />

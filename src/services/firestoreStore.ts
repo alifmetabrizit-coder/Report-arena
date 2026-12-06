@@ -29,6 +29,7 @@ export interface AppSettingsDoc {
   leadsTarget: number;
   pinConfigured: boolean;
   seeded: boolean;
+  restrictToTeamEmails: boolean;
 }
 
 export function toSafeInt(value: unknown, fallback = 0, max = 999999): number {
@@ -187,6 +188,7 @@ export async function saveAdminPinAndSettings(
       leadsTarget: toSafeInt(currentSettings.leadsTarget, DEFAULT_TARGETS.leadsTarget, 9999) || 1,
       pinConfigured: true,
       seeded: Boolean(currentSettings.seeded),
+      restrictToTeamEmails: Boolean(currentSettings.restrictToTeamEmails),
       updatedByUid: uid,
       updatedAt: serverTimestamp(),
     });
@@ -211,10 +213,64 @@ export async function saveAppTargets(
       leadsTarget,
       pinConfigured: Boolean(currentSettings.pinConfigured),
       seeded: Boolean(currentSettings.seeded),
+      restrictToTeamEmails: Boolean(currentSettings.restrictToTeamEmails),
       updatedByUid: uid,
       updatedAt: serverTimestamp(),
     });
     return {postsTarget, leadsTarget};
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function saveRestrictTeamEmailsSetting(
+  uid: string,
+  restrictToTeamEmails: boolean,
+  currentSettings: AppSettingsDoc,
+): Promise<void> {
+  const path = 'settings/app';
+  try {
+    await setDoc(doc(db, 'settings', 'app'), {
+      postsTarget:
+        toSafeInt(currentSettings.postsTarget, DEFAULT_TARGETS.postsTarget, 9999) || 30,
+      leadsTarget:
+        toSafeInt(currentSettings.leadsTarget, DEFAULT_TARGETS.leadsTarget, 9999) || 5,
+      pinConfigured: Boolean(currentSettings.pinConfigured),
+      seeded: Boolean(currentSettings.seeded),
+      restrictToTeamEmails,
+      updatedByUid: uid,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function saveMemberEmailsBatch(
+  uid: string,
+  entries: Array<{memberName: string; email: string}>,
+): Promise<void> {
+  const path = 'member_emails';
+  try {
+    const batch = writeBatch(db);
+    for (const item of entries) {
+      const cleanName = item.memberName.trim().slice(0, 40);
+      const cleanEmail = item.email.trim().toLowerCase().slice(0, 120);
+      if (!cleanName) continue;
+      const entryId = normalizeProfileId(cleanName);
+      const ref = doc(db, 'member_emails', entryId);
+      if (!cleanEmail) {
+        batch.delete(ref);
+      } else {
+        batch.set(ref, {
+          memberName: cleanName,
+          email: cleanEmail,
+          updatedByUid: uid,
+          updatedAt: serverTimestamp(),
+        });
+      }
+    }
+    await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
@@ -359,6 +415,7 @@ export async function deleteMemberFromFirestore(
     );
     const batch = writeBatch(db);
     batch.delete(doc(db, 'profiles', profileId));
+    batch.delete(doc(db, 'member_emails', profileId));
     for (const r of matching.slice(0, 400)) {
       batch.delete(doc(db, 'reports', r.id));
     }
@@ -495,6 +552,7 @@ export async function seedInitialDayShiftTeam(
       leadsTarget: currentSettings.leadsTarget || 5,
       pinConfigured: Boolean(currentSettings.pinConfigured),
       seeded: true,
+      restrictToTeamEmails: Boolean(currentSettings.restrictToTeamEmails),
       updatedByUid: uid,
       updatedAt: serverTimestamp(),
     });

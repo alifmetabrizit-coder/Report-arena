@@ -42,22 +42,22 @@ export const StepperInput: React.FC<StepperInputProps> = ({
     }
   };
 
-  const controlHeight = size === 'lg' ? 'h-12' : 'h-10';
-  const btnWidth = size === 'lg' ? 'w-12' : 'w-10';
-  const textSize = size === 'lg' ? 'text-2xl' : 'text-lg';
+  const controlHeight = size === 'lg' ? 'h-12' : 'h-11';
+  const btnWidth = size === 'lg' ? 'w-12' : 'w-11';
+  const textSize = size === 'lg' ? 'text-2xl' : 'text-xl';
 
   return (
     <div className="rounded-xl p-3.5 bg-slate-50/70 dark:bg-[#161E2E] border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
       <div className="mb-2.5 flex items-center justify-between gap-2">
         <label
           htmlFor={inputId}
-          className={`inline-flex items-center gap-1.5 text-[13px] font-semibold leading-none whitespace-nowrap truncate ${accentClass}`}
+          className={`inline-flex items-center gap-1.5 text-sm font-semibold leading-snug whitespace-nowrap truncate ${accentClass}`}
         >
           {icon}
           <span className="truncate">{label}</span>
         </label>
         {subLabel && (
-          <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 shrink-0 whitespace-nowrap">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0 whitespace-nowrap">
             {subLabel}
           </span>
         )}
@@ -82,7 +82,7 @@ export const StepperInput: React.FC<StepperInputProps> = ({
           value={value}
           onChange={handleInputChange}
           onFocus={(e) => e.target.select()}
-          className={`${controlHeight} ${textSize} w-full min-w-0 bg-transparent px-2 text-center font-bold tabular-nums text-slate-900 dark:text-white focus:outline-none`}
+          className={`${controlHeight} ${textSize} w-full min-w-0 bg-transparent px-2 text-center font-extrabold tabular-nums text-slate-900 dark:text-white focus:outline-none`}
         />
 
         <button

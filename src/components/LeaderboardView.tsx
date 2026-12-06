@@ -138,63 +138,63 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
       <div className="rounded-2xl p-4 sm:p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800/90 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">
               টিম পারফরম্যান্স সারসংক্ষেপ ({rankScope === 'today' ? 'আজকের হিসাব' : 'সর্বমোট হিসাব'})
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               সকল সদস্যের মোট লিড, সচল আইডি এবং দৈনিক টার্গেট অর্জনের বাস্তবিক চিত্র
             </p>
           </div>
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+          <span className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
             সক্রিয় সদস্য: {entries.length} জন
           </span>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="rounded-xl p-4 bg-slate-50 dark:bg-[#0D131F] border border-slate-200 dark:border-slate-800">
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="text-sm font-medium text-slate-500 dark:text-slate-400">
               {rankScope === 'today' ? 'আজকের মোট লিডস' : 'সর্বমোট টিম লিডস'}
             </div>
             <div className="mt-1 text-2xl sm:text-3xl font-extrabold tabular-nums text-[#2563EB] dark:text-sky-400">
               {scopeSummary.totalLeads}
             </div>
-            <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+            <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
               পোস্ট থেকে লিড রেট: {scopeSummary.avgConversion}%
             </div>
           </div>
 
           <div className="rounded-xl p-4 bg-slate-50 dark:bg-[#0D131F] border border-slate-200 dark:border-slate-800">
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="text-sm font-medium text-slate-500 dark:text-slate-400">
               সচল আইডি (Live)
             </div>
             <div className="mt-1 text-2xl sm:text-3xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
               {scopeSummary.totalLive}
             </div>
-            <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+            <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
               ওয়ার্মআপ: {scopeSummary.totalWarmup}টি আইডি
             </div>
           </div>
 
           <div className="rounded-xl p-4 bg-slate-50 dark:bg-[#0D131F] border border-slate-200 dark:border-slate-800">
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="text-sm font-medium text-slate-500 dark:text-slate-400">
               আজকের টার্গেট পূর্ণ
             </div>
             <div className="mt-1 text-2xl sm:text-3xl font-extrabold tabular-nums text-slate-900 dark:text-white">
               {scopeSummary.targetDoneCount}/{entries.length}
             </div>
-            <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+            <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
               লক্ষ্য: {targets.postsTarget} পোস্ট ও {targets.leadsTarget} লিড
             </div>
           </div>
 
           <div className="rounded-xl p-4 bg-slate-50 dark:bg-[#0D131F] border border-slate-200 dark:border-slate-800">
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="text-sm font-medium text-slate-500 dark:text-slate-400">
               শীর্ষ পারফর্মার (#1)
             </div>
             <div className="mt-1 text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white truncate">
               {scopeSummary.topName}
             </div>
-            <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+            <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
               মোট {scopeSummary.topLeads}টি লিড
             </div>
           </div>
@@ -254,7 +254,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
         {/* Today's Submission Status Callout */}
         {entries.length > 0 && (
           <div
-            className={`rounded-xl px-4 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs ${
+            className={`rounded-xl px-4 py-3 border flex flex-wrap items-center justify-between gap-2 text-[13px] ${
               pendingTodayMembers.length === 0
                 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
                 : 'bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300'
@@ -295,33 +295,33 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
           <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-[#0D131F]">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-500 dark:text-slate-400">
-                  <th className="py-3 px-4">ক্রম</th>
-                  <th className="py-3 px-4">সদস্য</th>
-                  <th className="py-3 px-4">আজকের লক্ষ্য</th>
-                  <th className="py-3 px-4 text-right">
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-[13px] font-bold text-slate-500 dark:text-slate-400">
+                  <th className="py-3.5 px-4">ক্রম</th>
+                  <th className="py-3.5 px-4">সদস্য</th>
+                  <th className="py-3.5 px-4">আজকের লক্ষ্য</th>
+                  <th className="py-3.5 px-4 text-right">
                     {rankScope === 'today' ? 'আজকের Live' : 'Live ID'}
                   </th>
-                  <th className="py-3 px-4 text-right">
+                  <th className="py-3.5 px-4 text-right">
                     {rankScope === 'today' ? 'আজকের Warm' : 'Warmup'}
                   </th>
-                  <th className="py-3 px-4 text-right">
+                  <th className="py-3.5 px-4 text-right">
                     {rankScope === 'today' ? 'আজকের Total' : 'Total ID'}
                   </th>
-                  <th className="py-3 px-4 text-right">
+                  <th className="py-3.5 px-4 text-right">
                     {rankScope === 'today' ? 'আজকের Leads' : 'মোট Leads'}
                   </th>
-                  <th className="py-3 px-4 text-right">
+                  <th className="py-3.5 px-4 text-right">
                     {rankScope === 'today' ? 'আজকের Posts' : 'Posts'}
                   </th>
-                  <th className="py-3 px-4 text-right">লিড রেট</th>
-                  <th className="py-3 px-4 text-right">সর্বশেষ আপডেট</th>
+                  <th className="py-3.5 px-4 text-right">লিড রেট</th>
+                  <th className="py-3.5 px-4 text-right">সর্বশেষ আপডেট</th>
                   {isAdmin && (
-                    <th className="py-3 px-4 text-right">ব্যক্তিগত লিংক</th>
+                    <th className="py-3.5 px-4 text-right">ব্যক্তিগত লিংক</th>
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/70 text-sm">
+              <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/70 text-[15px]">
                 {displayedEntries.map((entry, rowIdx) => {
                   const isCurrent =
                     entry.name.toLowerCase() === currentUserName.toLowerCase();
@@ -426,7 +426,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                                   ? 'ছবি ও নাম পরিবর্তন করুন'
                                   : 'অন্যের প্রোফাইল বদলাতে অ্যাডমিন পিন দিন'
                               }
-                              className="px-2 py-0.5 rounded-md bg-slate-200/80 hover:bg-slate-300 dark:bg-[#161F38] dark:hover:bg-[#1F2B4D] text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 text-[11px] font-medium cursor-pointer"
+                              className="px-2 py-0.5 rounded-md bg-slate-200/80 hover:bg-slate-300 dark:bg-[#161F38] dark:hover:bg-[#1F2B4D] text-slate-700 dark:text-slate-200 inline-flex items-center gap-1 text-xs font-medium cursor-pointer"
                             >
                               {isAdmin || isCurrent ? (
                                 <Pencil className="w-3 h-3" />
@@ -439,14 +439,14 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                         </div>
                       </td>
 
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         {bothTargetDone ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-emerald-600 dark:text-emerald-400">
+                            <CheckCircle2 className="w-4 h-4" />
                             <span>টার্গেট পূর্ণ</span>
                           </span>
                         ) : (
-                          <div className="text-xs font-medium tabular-nums text-slate-600 dark:text-slate-300">
+                          <div className="text-[13px] font-medium tabular-nums text-slate-600 dark:text-slate-300">
                             <span>পোস্ট {todayPosts}/{targets.postsTarget}</span>
                             <span className="mx-1.5 text-slate-400">·</span>
                             <span className="text-[#2563EB] dark:text-sky-400 font-semibold">
@@ -456,31 +456,31 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                         )}
                       </td>
 
-                      <td className="py-3 px-4 text-right font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+                      <td className="py-3.5 px-4 text-right font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
                         {rankScope === 'today'
                           ? (todayReport?.liveId ?? 0)
                           : entry.latestLiveId}
                       </td>
-                      <td className="py-3 px-4 text-right font-bold tabular-nums text-sky-600 dark:text-sky-400">
+                      <td className="py-3.5 px-4 text-right font-bold tabular-nums text-sky-600 dark:text-sky-400">
                         {rankScope === 'today'
                           ? (todayReport?.warmupId ?? 0)
                           : entry.latestWarmupId}
                       </td>
-                      <td className="py-3 px-4 text-right font-bold tabular-nums text-slate-900 dark:text-white">
+                      <td className="py-3.5 px-4 text-right font-bold tabular-nums text-slate-900 dark:text-white">
                         {rankScope === 'today'
                           ? (todayReport?.totalId ?? 0)
                           : entry.latestTotalId}
                       </td>
-                      <td className="py-3 px-4 text-right font-extrabold tabular-nums text-[#2563EB] dark:text-sky-400">
+                      <td className="py-3.5 px-4 text-right font-extrabold tabular-nums text-[#2563EB] dark:text-sky-400">
                         {scopeLeads}
                       </td>
-                      <td className="py-3 px-4 text-right tabular-nums text-slate-700 dark:text-slate-300">
+                      <td className="py-3.5 px-4 text-right tabular-nums text-slate-700 dark:text-slate-300">
                         {scopePosts}
                       </td>
-                      <td className="py-3 px-4 text-right font-semibold tabular-nums text-slate-700 dark:text-slate-300">
+                      <td className="py-3.5 px-4 text-right font-semibold tabular-nums text-slate-700 dark:text-slate-300">
                         {scopePosts > 0 ? `${conversionPct}%` : '—'}
                       </td>
-                      <td className="py-3 px-4 text-right text-xs tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-right text-[13px] tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
                         {rankScope === 'today' && !todayReport
                           ? 'জমা বাকি'
                           : formatTimestampShort(

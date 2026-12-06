@@ -150,21 +150,21 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+              <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">
                 দৈনিক সম্পূর্ণ রিপোর্ট ও WhatsApp ({userName})
               </h1>
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
                 · ৯টি ফিল্ড
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               সব পরিসংখ্যান আপডেট করে সরাসরি WhatsApp ফরম্যাটে সেভ ও কপি করুন
             </p>
           </div>
         </button>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <div className="rounded-lg bg-slate-50 dark:bg-[#0D131F] border border-slate-200 dark:border-slate-800 px-3 py-1.5 text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-300 whitespace-nowrap">
+          <div className="rounded-lg bg-slate-50 dark:bg-[#0D131F] border border-slate-200 dark:border-slate-800 px-3.5 py-1.5 text-xs sm:text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-300 whitespace-nowrap">
             <span>Total {metrics.totalId}</span>
             <span className="mx-1.5 text-slate-400 dark:text-slate-600">·</span>
             <span className="text-emerald-600 dark:text-emerald-400">
@@ -179,7 +179,7 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
           <button
             type="button"
             onClick={onToggleExpand}
-            className="press-feedback h-9 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
+            className="press-feedback h-9.5 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700 inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>{isExpanded ? 'সংক্ষিপ্ত করুন' : 'বিস্তারিত খুলুন'}</span>
             {isExpanded ? (
@@ -198,7 +198,7 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
             <div className="xl:col-span-7 space-y-4 flex flex-col justify-between">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <label className="inline-flex items-center gap-2 rounded-lg bg-slate-50 dark:bg-[#0D131F] border border-slate-200 dark:border-slate-800 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">
+                  <label className="inline-flex items-center gap-2 rounded-lg bg-slate-50 dark:bg-[#0D131F] border border-slate-200 dark:border-slate-800 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300">
                     <Calendar className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
                     <span>তারিখ:</span>
                     <input
@@ -215,7 +215,7 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
                     onChange={(e) => onChangeNote(e.target.value)}
                     placeholder="শিফট নোট বা মন্তব্য লিখুন..."
                     maxLength={120}
-                    className="h-9.5 w-full sm:w-64 rounded-lg bg-slate-50 dark:bg-[#0D131F] border border-slate-200 dark:border-slate-800 px-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/60"
+                    className="h-10 w-full sm:w-64 rounded-lg bg-slate-50 dark:bg-[#0D131F] border border-slate-200 dark:border-slate-800 px-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#2563EB]/60"
                   />
                 </div>
 
@@ -225,7 +225,7 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
                       type="button"
                       onClick={() => onChangeMetric('totalId', liveWarmTotal)}
                       title="Live + Warmup যোগ করে Total ID সমান করুন"
-                      className="press-feedback h-9 px-3 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/25 inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] dark:text-sky-400 whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
+                      className="press-feedback h-9.5 px-3 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/25 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#2563EB] dark:text-sky-400 whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
                     >
                       <span>মোট = {liveWarmTotal}</span>
                     </button>
@@ -234,7 +234,7 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
                   <button
                     type="button"
                     onClick={onResetAll}
-                    className="press-feedback h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="press-feedback h-9.5 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700 inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>রিসেট করুন</span>
@@ -332,18 +332,18 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
                         </svg>
                       </span>
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                        <div className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
                           WhatsApp রিপোর্ট প্রিভিউ
                         </div>
-                        <div className="flex items-center gap-1.5 text-[11px] font-medium tabular-nums">
+                        <div className="flex items-center gap-1.5 text-xs font-medium tabular-nums">
                           {isAllBalanced ? (
                             <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                              <CheckCircle2 className="w-3 h-3 shrink-0" />
+                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                               <span>সব হিসাব সঠিক</span>
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400">
-                              <AlertTriangle className="w-3 h-3 shrink-0" />
+                              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                               <span>
                                 {!isLiveWarmMatched
                                   ? `Live+Warm (${liveWarmTotal}) ≠ Total (${metrics.totalId})`
@@ -359,16 +359,16 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
                       <button
                         type="button"
                         onClick={handleCopyOnly}
-                        className="press-feedback h-8 px-2.5 rounded-lg bg-white hover:bg-slate-100 dark:bg-[#161F33] dark:hover:bg-[#1F2B44] border border-slate-200 dark:border-slate-700/80 text-xs font-semibold text-slate-700 dark:text-slate-100 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                        className="press-feedback h-8.5 px-3 rounded-lg bg-white hover:bg-slate-100 dark:bg-[#161F33] dark:hover:bg-[#1F2B44] border border-slate-200 dark:border-slate-700/80 text-[13px] font-semibold text-slate-700 dark:text-slate-100 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         {copiedJustNow ? (
                           <>
-                            <Check className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+                            <Check className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
                             <span>কপি হয়েছে</span>
                           </>
                         ) : (
                           <>
-                            <Copy className="w-3.5 h-3.5" />
+                            <Copy className="w-4 h-4" />
                             <span>শুধু কপি</span>
                           </>
                         )}
@@ -379,17 +379,17 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         title="সরাসরি WhatsApp-এ এই রিপোর্ট খুলুন"
-                        className="press-feedback h-8 px-2.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-xs font-semibold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                        className="press-feedback h-8.5 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-[13px] font-semibold text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                       >
                         <span>WhatsApp</span>
-                        <ExternalLink className="w-3 h-3" />
+                        <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     </div>
                   </div>
 
                   {/* Crisp Structured WhatsApp Message Surface */}
-                  <div className="rounded-xl bg-white dark:bg-[#131C2E] border border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-4">
-                    <pre className="font-mono text-xs sm:text-[13px] leading-[1.68] text-slate-700 dark:text-slate-300 whitespace-pre-wrap select-all tabular-nums">
+                  <div className="rounded-xl bg-white dark:bg-[#131C2E] border border-slate-200/90 dark:border-slate-800 p-4">
+                    <pre className="font-mono text-[13px] sm:text-sm leading-[1.72] text-slate-700 dark:text-slate-300 whitespace-pre-wrap select-all tabular-nums">
                       <span className="text-slate-500 dark:text-slate-400">
                         {'Date: '}
                       </span>
@@ -438,7 +438,7 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
                   type="button"
                   onClick={handleActionPress}
                   disabled={isSubmitting}
-                  className="press-feedback w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 cursor-pointer disabled:opacity-65"
+                  className="press-feedback w-full h-11.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm sm:text-[15px] inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 cursor-pointer disabled:opacity-65"
                 >
                   {isSubmitting ? (
                     <>
@@ -459,8 +459,8 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
           {/* 4-Column Operational Ratio Strip */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {/* 1. USA / BD Split */}
-            <div className="rounded-xl p-3.5 bg-slate-50 dark:bg-[#161E2E] border border-slate-200 dark:border-slate-800">
-              <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
+            <div className="rounded-xl p-4 bg-slate-50 dark:bg-[#161E2E] border border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-between gap-2 text-[13px] font-semibold text-slate-600 dark:text-slate-300">
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                   <FlagUsaSvg className="w-4 h-3" />
                   <span>USA</span>
@@ -468,12 +468,12 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
                   <FlagBdSvg className="w-4 h-3" />
                   <span>BD</span>
                 </span>
-                <span className="tabular-nums text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                <span className="tabular-nums text-xs font-bold text-slate-500 dark:text-slate-400">
                   {usaBdTotal > 0 ? `${usaPercent}% · ${bdPercent}%` : '—'}
                 </span>
               </div>
               <div className="mt-1.5 flex items-baseline justify-between gap-2">
-                <div className="text-lg font-extrabold tabular-nums text-slate-900 dark:text-white">
+                <div className="text-xl font-extrabold tabular-nums text-slate-900 dark:text-white">
                   <span className="text-[#2563EB] dark:text-sky-400">
                     {metrics.usaId}
                   </span>
@@ -484,7 +484,7 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
                     {metrics.bdId}
                   </span>
                 </div>
-                <span className="text-[11px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
                   মোট {usaBdTotal}
                 </span>
               </div>
@@ -501,15 +501,15 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
             </div>
 
             {/* 2. Live / Warmup Split */}
-            <div className="rounded-xl p-3.5 bg-slate-50 dark:bg-[#161E2E] border border-slate-200 dark:border-slate-800">
-              <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
+            <div className="rounded-xl p-4 bg-slate-50 dark:bg-[#161E2E] border border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-between gap-2 text-[13px] font-semibold text-slate-600 dark:text-slate-300">
                 <span className="whitespace-nowrap">Live / Warmup</span>
-                <span className="tabular-nums text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                <span className="tabular-nums text-xs font-bold text-slate-500 dark:text-slate-400">
                   {liveWarmTotal > 0 ? `${livePercent}% সচল` : '—'}
                 </span>
               </div>
               <div className="mt-1.5 flex items-baseline justify-between gap-2">
-                <div className="text-lg font-extrabold tabular-nums text-slate-900 dark:text-white">
+                <div className="text-xl font-extrabold tabular-nums text-slate-900 dark:text-white">
                   <span className="text-emerald-600 dark:text-emerald-400">
                     {metrics.liveId}
                   </span>
@@ -520,7 +520,7 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
                     {metrics.warmupId}
                   </span>
                 </div>
-                <span className="text-[11px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
                   মোট {liveWarmTotal}
                 </span>
               </div>
@@ -539,15 +539,15 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
             </div>
 
             {/* 3. DL Pass Rate */}
-            <div className="rounded-xl p-3.5 bg-slate-50 dark:bg-[#161E2E] border border-slate-200 dark:border-slate-800">
-              <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
+            <div className="rounded-xl p-4 bg-slate-50 dark:bg-[#161E2E] border border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-between gap-2 text-[13px] font-semibold text-slate-600 dark:text-slate-300">
                 <span className="whitespace-nowrap">DL পাস রেট</span>
-                <span className="tabular-nums text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                <span className="tabular-nums text-xs font-bold text-slate-500 dark:text-slate-400">
                   {metrics.dlSubmitted > 0 ? `${dlPassRate}%` : '—'}
                 </span>
               </div>
               <div className="mt-1.5 flex items-baseline justify-between gap-2">
-                <div className="text-lg font-extrabold tabular-nums text-slate-900 dark:text-white">
+                <div className="text-xl font-extrabold tabular-nums text-slate-900 dark:text-white">
                   <span className="text-indigo-600 dark:text-indigo-400">
                     {metrics.dlSuccessful}
                   </span>
@@ -558,7 +558,7 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
                     {metrics.dlSubmitted}
                   </span>
                 </div>
-                <span className="text-[11px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
                   পাস / সাবমিট
                 </span>
               </div>
@@ -571,16 +571,16 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
             </div>
 
             {/* 4. Leads / Post Conversion */}
-            <div className="rounded-xl p-3.5 bg-slate-50 dark:bg-[#161E2E] border border-slate-200 dark:border-slate-800">
-              <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
+            <div className="rounded-xl p-4 bg-slate-50 dark:bg-[#161E2E] border border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-between gap-2 text-[13px] font-semibold text-slate-600 dark:text-slate-300">
                 <span className="whitespace-nowrap">Leads / Post</span>
-                <span className="tabular-nums text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                <span className="tabular-nums text-xs font-bold text-slate-500 dark:text-slate-400">
                   {metrics.posts} পোস্ট
                 </span>
               </div>
               <div className="mt-1.5 flex items-baseline justify-between gap-2">
                 <div
-                  className={`text-lg font-extrabold tabular-nums ${
+                  className={`text-xl font-extrabold tabular-nums ${
                     metrics.posts === 0
                       ? 'text-amber-600 dark:text-amber-400 text-sm'
                       : 'text-[#2563EB] dark:text-sky-400'
@@ -590,7 +590,7 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
                     ? `${metrics.totalLead} লিড (পোস্ট ০)`
                     : `${metrics.totalLead} (${leadsPerPostPct}%)`}
                 </div>
-                <span className="text-[11px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
                   কনভার্সন
                 </span>
               </div>

@@ -104,26 +104,26 @@ export const DailyTargetCard: React.FC<DailyTargetCardProps> = ({
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 দৈনিক লক্ষ্য ({userName})
               </h2>
               {allDone && (
-                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                <span className="text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400">
                   · টার্গেট পূর্ণ
                 </span>
               )}
               {!allDone && postsDone && (
-                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                <span className="text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400">
                   · পোস্ট পূর্ণ
                 </span>
               )}
               {!allDone && leadsDone && (
-                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                <span className="text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400">
                   · লিড পূর্ণ
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 tabular-nums">
               নির্ধারিত লক্ষ্য: {targets.postsTarget} পোস্ট ও {targets.leadsTarget} লিড
             </p>
           </div>
@@ -142,12 +142,12 @@ export const DailyTargetCard: React.FC<DailyTargetCardProps> = ({
               openEdit();
             }
           }}
-          className="press-feedback h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+          className="press-feedback h-9.5 px-3.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700 text-[13px] font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
         >
           {isAdmin ? (
-            <Settings2 className="w-3.5 h-3.5" />
+            <Settings2 className="w-4 h-4" />
           ) : (
-            <Lock className="w-3.5 h-3.5 text-slate-400" />
+            <Lock className="w-4 h-4 text-slate-400" />
           )}
           <span>
             {isAdmin
@@ -204,11 +204,11 @@ export const DailyTargetCard: React.FC<DailyTargetCardProps> = ({
         {/* Posts Progress */}
         <div className="rounded-xl p-3.5 bg-slate-50 dark:bg-[#161E2E] border border-slate-200 dark:border-slate-800 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
               মার্কেটপ্লেস পোস্ট
             </span>
             <span
-              className={`text-xs font-bold tabular-nums ${
+              className={`text-sm font-bold tabular-nums ${
                 postsDone
                   ? 'text-emerald-600 dark:text-emerald-400'
                   : 'text-slate-900 dark:text-white'
@@ -225,7 +225,7 @@ export const DailyTargetCard: React.FC<DailyTargetCardProps> = ({
               style={{width: `${postsPct}%`}}
             />
           </div>
-          <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>
               {postsDone
                 ? 'লক্ষ্য অর্জিত হয়েছে'
@@ -238,11 +238,11 @@ export const DailyTargetCard: React.FC<DailyTargetCardProps> = ({
         {/* Leads Progress */}
         <div className="rounded-xl p-3.5 bg-slate-50 dark:bg-[#161E2E] border border-slate-200 dark:border-slate-800 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
               আজকের লিড
             </span>
             <span
-              className={`text-xs font-bold tabular-nums ${
+              className={`text-sm font-bold tabular-nums ${
                 leadsDone
                   ? 'text-emerald-600 dark:text-emerald-400'
                   : 'text-[#2563EB] dark:text-sky-400'
@@ -259,7 +259,7 @@ export const DailyTargetCard: React.FC<DailyTargetCardProps> = ({
               style={{width: `${leadsPct}%`}}
             />
           </div>
-          <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span>
               {leadsDone
                 ? 'লক্ষ্য অর্জিত হয়েছে'

@@ -79,7 +79,7 @@ export const BannerHeader: React.FC<BannerHeaderProps> = ({
           <button
             type="button"
             onClick={() => onChangeTab('report')}
-            className={`press-feedback h-8 px-3.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`press-feedback h-9 px-3.5 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'report'
                 ? 'bg-white text-slate-900 dark:bg-[#1E293B] dark:text-white shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -91,7 +91,7 @@ export const BannerHeader: React.FC<BannerHeaderProps> = ({
           <button
             type="button"
             onClick={() => onChangeTab('shift')}
-            className={`press-feedback h-8 px-3.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`press-feedback h-9 px-3.5 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'shift'
                 ? 'bg-white text-slate-900 dark:bg-[#1E293B] dark:text-white shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -103,7 +103,7 @@ export const BannerHeader: React.FC<BannerHeaderProps> = ({
           <button
             type="button"
             onClick={() => onChangeTab('leaderboard')}
-            className={`press-feedback h-8 px-3.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+            className={`press-feedback h-9 px-3.5 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
               activeTab === 'leaderboard'
                 ? 'bg-white text-slate-900 dark:bg-[#1E293B] dark:text-white shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -118,9 +118,9 @@ export const BannerHeader: React.FC<BannerHeaderProps> = ({
           <button
             type="button"
             onClick={onOpenBossModal}
-            className="press-feedback h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700/80 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            className="press-feedback h-9.5 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700/80 text-[13px] font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <MessageSquareWarning className="w-3.5 h-3.5 text-amber-500" />
+            <MessageSquareWarning className="w-4 h-4 text-amber-500" />
             <span>বস রিভিউ</span>
           </button>
 
@@ -128,7 +128,7 @@ export const BannerHeader: React.FC<BannerHeaderProps> = ({
             type="button"
             onClick={onToggleTheme}
             aria-label="থিম পরিবর্তন করুন"
-            className="press-feedback h-9 w-9 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700/80 inline-flex items-center justify-center text-slate-700 dark:text-amber-300 cursor-pointer"
+            className="press-feedback h-9.5 w-9.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700/80 inline-flex items-center justify-center text-slate-700 dark:text-amber-300 cursor-pointer"
           >
             {theme === 'dark' ? (
               <Sun className="w-4 h-4" />
@@ -142,7 +142,7 @@ export const BannerHeader: React.FC<BannerHeaderProps> = ({
             onClick={onReload}
             disabled={isReloading}
             aria-label="রিফ্রেশ করুন"
-            className="press-feedback h-9 w-9 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700/80 inline-flex items-center justify-center text-slate-700 dark:text-slate-200 cursor-pointer disabled:opacity-60"
+            className="press-feedback h-9.5 w-9.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700/80 inline-flex items-center justify-center text-slate-700 dark:text-slate-200 cursor-pointer disabled:opacity-60"
           >
             <RefreshCw className={`w-4 h-4 ${isReloading ? 'animate-spin' : ''}`} />
           </button>
@@ -152,7 +152,7 @@ export const BannerHeader: React.FC<BannerHeaderProps> = ({
               aria-label="প্রোফাইল পরিবর্তন করুন"
               value={userName}
               onChange={(e) => onChangeUserName(e.target.value)}
-              className="h-9 rounded-lg bg-slate-100 dark:bg-[#1A2234] border border-slate-200 dark:border-slate-700/80 px-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#2563EB] cursor-pointer"
+              className="h-9.5 rounded-lg bg-slate-100 dark:bg-[#1A2234] border border-slate-200 dark:border-slate-700/80 px-2.5 text-[13px] font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#2563EB] cursor-pointer"
             >
               {knownUsers.map((u) => (
                 <option key={u} value={u}>
@@ -167,9 +167,9 @@ export const BannerHeader: React.FC<BannerHeaderProps> = ({
               type="button"
               onClick={() => onCopyProfileLink(userName)}
               title="প্রোফাইলের ডাইরেক্ট লিংক কপি করুন"
-              className="press-feedback h-9 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700/80 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
+              className="press-feedback h-9.5 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700/80 inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Link2 className="w-3.5 h-3.5" />
+              <Link2 className="w-4 h-4" />
               <span className="hidden sm:inline">লিংক কপি</span>
             </button>
           )}
@@ -178,18 +178,18 @@ export const BannerHeader: React.FC<BannerHeaderProps> = ({
             type="button"
             onClick={onOpenProfileModal}
             title="প্রোফাইল নাম ও ছবি পরিবর্তন করুন"
-            className="press-feedback h-9 pl-1.5 pr-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700/80 inline-flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white whitespace-nowrap shrink-0 cursor-pointer"
+            className="press-feedback h-9.5 pl-2 pr-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700/80 inline-flex items-center gap-2 text-[13px] font-bold text-slate-900 dark:text-white whitespace-nowrap shrink-0 cursor-pointer"
           >
             <UserAvatar name={userName} avatar={userAvatar} size="xs" />
             <span>{userName}</span>
-            <Pencil className="w-3 h-3 opacity-60" />
+            <Pencil className="w-3.5 h-3.5 opacity-60" />
           </button>
 
           <button
             type="button"
             onClick={onOpenAdminModal}
             title="অ্যাডমিন পিন কন্ট্রোল"
-            className={`press-feedback h-9 px-3 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`press-feedback h-9.5 px-3 rounded-lg border text-[13px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
               isAdmin
                 ? 'bg-emerald-500/12 hover:bg-emerald-500/20 border-emerald-500/35 text-emerald-700 dark:text-emerald-300'
                 : !adminConfigured
@@ -199,17 +199,17 @@ export const BannerHeader: React.FC<BannerHeaderProps> = ({
           >
             {isAdmin ? (
               <>
-                <ShieldCheck className="w-3.5 h-3.5" />
+                <ShieldCheck className="w-4 h-4" />
                 <span>অ্যাডমিন</span>
               </>
             ) : !adminConfigured ? (
               <>
-                <Shield className="w-3.5 h-3.5" />
+                <Shield className="w-4 h-4" />
                 <span>পিন সেট</span>
               </>
             ) : (
               <>
-                <Shield className="w-3.5 h-3.5" />
+                <Shield className="w-4 h-4" />
                 <span>অ্যাডমিন</span>
               </>
             )}

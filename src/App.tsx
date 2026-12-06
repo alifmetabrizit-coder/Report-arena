@@ -505,7 +505,7 @@ export default function App() {
       id="top"
       className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 transition-colors duration-200"
     >
-      <main className="mx-auto max-w-[1320px] px-4 py-4 sm:px-6 sm:py-5 space-y-5">
+      <main className="mx-auto max-w-[1380px] px-4 py-4 sm:px-6 sm:py-5 space-y-5">
         <BannerHeader
           userName={userName}
           onChangeUserName={handleChangeUserName}

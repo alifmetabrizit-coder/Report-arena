@@ -203,49 +203,49 @@ export const ShiftSummaryView: React.FC<ShiftSummaryViewProps> = ({
         {/* 4 Shift Total KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="rounded-xl p-4 bg-slate-50 dark:bg-[#0D131F] border border-slate-200 dark:border-slate-800">
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="text-[13px] font-medium text-slate-500 dark:text-slate-400">
               Total ID (সর্বমোট)
             </div>
             <div className="mt-1 text-2xl sm:text-3xl font-extrabold tabular-nums text-slate-900 dark:text-white">
               {totals.totalId}
             </div>
-            <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+            <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
               Nursing: {totals.nursing}
             </div>
           </div>
 
           <div className="rounded-xl p-4 bg-slate-50 dark:bg-[#0D131F] border border-slate-200 dark:border-slate-800">
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="text-[13px] font-medium text-slate-500 dark:text-slate-400">
               DL Verification ID
             </div>
             <div className="mt-1 text-2xl sm:text-3xl font-extrabold tabular-nums text-sky-600 dark:text-sky-400">
               {totals.dlVerification}
             </div>
-            <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               মোট DL সাবমিট
             </div>
           </div>
 
           <div className="rounded-xl p-4 bg-slate-50 dark:bg-[#0D131F] border border-slate-200 dark:border-slate-800">
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="text-[13px] font-medium text-slate-500 dark:text-slate-400">
               Total Live ID
             </div>
             <div className="mt-1 text-2xl sm:text-3xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
               {totals.liveId}
             </div>
-            <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               সচল আইডি
             </div>
           </div>
 
           <div className="rounded-xl p-4 bg-slate-50 dark:bg-[#0D131F] border border-slate-200 dark:border-slate-800">
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="text-[13px] font-medium text-slate-500 dark:text-slate-400">
               রিপোর্ট ও লক্ষ্য স্ট্যাটাস
             </div>
             <div className="mt-1 text-2xl sm:text-3xl font-extrabold tabular-nums text-amber-600 dark:text-amber-400">
               {totals.submittedCount}/{memberSummaries.length}
             </div>
-            <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               টার্গেট পূর্ণ: {totals.targetDoneCount} জন
             </div>
           </div>
@@ -257,12 +257,12 @@ export const ShiftSummaryView: React.FC<ShiftSummaryViewProps> = ({
         {/* Left 7 Cols: Team Member Cards */}
         <div className="xl:col-span-7 rounded-2xl p-4 sm:p-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800/90 shadow-sm space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+            <div className="flex items-center gap-2 text-[15px] font-bold text-slate-900 dark:text-white">
               <Users className="w-4 h-4 text-[#2563EB] dark:text-sky-400" />
               <span>টিম সদস্যদের বিস্তারিত ও নোট</span>
             </div>
 
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+            <label className="inline-flex items-center gap-2 text-[13px] font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={fallbackToLatest}
@@ -297,12 +297,12 @@ export const ShiftSummaryView: React.FC<ShiftSummaryViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onSelectUser(member.name)}
-                          className="font-bold text-sm text-slate-900 dark:text-white hover:text-[#2563EB] dark:hover:text-sky-400 transition-colors cursor-pointer"
+                          className="font-bold text-[15px] text-slate-900 dark:text-white hover:text-[#2563EB] dark:hover:text-sky-400 transition-colors cursor-pointer"
                         >
                           {member.name}
                         </button>
                       ) : (
-                        <span className="font-bold text-sm text-slate-900 dark:text-white">
+                        <span className="font-bold text-[15px] text-slate-900 dark:text-white">
                           {member.name}
                         </span>
                       )}
@@ -312,7 +312,7 @@ export const ShiftSummaryView: React.FC<ShiftSummaryViewProps> = ({
                       </span>
 
                       <span
-                        className={`text-xs font-semibold ${
+                        className={`text-[13px] font-semibold ${
                           member.hasSubmittedForDate
                             ? 'text-emerald-600 dark:text-emerald-400'
                             : 'text-amber-600 dark:text-amber-400'
@@ -326,8 +326,8 @@ export const ShiftSummaryView: React.FC<ShiftSummaryViewProps> = ({
                           <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
                             ·
                           </span>
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-emerald-600 dark:text-emerald-400">
+                            <CheckCircle2 className="w-4 h-4" />
                             <span>টার্গেট পূর্ণ</span>
                           </span>
                         </>
@@ -335,7 +335,7 @@ export const ShiftSummaryView: React.FC<ShiftSummaryViewProps> = ({
                     </div>
 
                     {member.lastUpdated && (
-                      <span className="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                      <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
                         {formatTimestampShort(member.lastUpdated)}
                       </span>
                     )}
@@ -343,51 +343,51 @@ export const ShiftSummaryView: React.FC<ShiftSummaryViewProps> = ({
 
                   {/* Metrics Grid */}
                   <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
-                    <div className="rounded-lg bg-white dark:bg-[#0D1324] border border-slate-200 dark:border-slate-800 px-2 py-1.5">
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <div className="rounded-lg bg-white dark:bg-[#0D1324] border border-slate-200 dark:border-slate-800 px-2 py-2">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         Nursing
                       </div>
-                      <div className="text-sm font-bold tabular-nums text-amber-600 dark:text-amber-400">
+                      <div className="text-base font-bold tabular-nums text-amber-600 dark:text-amber-400">
                         {member.warmupId === 0 ? '00' : member.warmupId}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-white dark:bg-[#0D1324] border border-slate-200 dark:border-slate-800 px-2 py-1.5">
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <div className="rounded-lg bg-white dark:bg-[#0D1324] border border-slate-200 dark:border-slate-800 px-2 py-2">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         Live
                       </div>
-                      <div className="text-sm font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+                      <div className="text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
                         {member.liveId}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-white dark:bg-[#0D1324] border border-slate-200 dark:border-slate-800 px-2 py-1.5">
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <div className="rounded-lg bg-white dark:bg-[#0D1324] border border-slate-200 dark:border-slate-800 px-2 py-2">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         DL Verif.
                       </div>
-                      <div className="text-sm font-bold tabular-nums text-sky-600 dark:text-sky-400">
+                      <div className="text-base font-bold tabular-nums text-sky-600 dark:text-sky-400">
                         {member.dlSubmitted}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-white dark:bg-[#0D1324] border border-slate-200 dark:border-slate-800 px-2 py-1.5">
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <div className="rounded-lg bg-white dark:bg-[#0D1324] border border-slate-200 dark:border-slate-800 px-2 py-2">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         Total ID
                       </div>
-                      <div className="text-sm font-bold tabular-nums text-slate-900 dark:text-white">
+                      <div className="text-base font-bold tabular-nums text-slate-900 dark:text-white">
                         {member.totalId}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-white dark:bg-[#0D1324] border border-slate-200 dark:border-slate-800 px-2 py-1.5">
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <div className="rounded-lg bg-white dark:bg-[#0D1324] border border-slate-200 dark:border-slate-800 px-2 py-2">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         Posts
                       </div>
-                      <div className="text-sm font-bold tabular-nums text-indigo-600 dark:text-indigo-400">
+                      <div className="text-base font-bold tabular-nums text-indigo-600 dark:text-indigo-400">
                         {member.posts}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-white dark:bg-[#0D1324] border border-slate-200 dark:border-slate-800 px-2 py-1.5">
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <div className="rounded-lg bg-white dark:bg-[#0D1324] border border-slate-200 dark:border-slate-800 px-2 py-2">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         Leads
                       </div>
-                      <div className="text-sm font-bold tabular-nums text-[#2563EB] dark:text-sky-400">
+                      <div className="text-base font-bold tabular-nums text-[#2563EB] dark:text-sky-400">
                         {member.totalLead}
                       </div>
                     </div>
@@ -395,8 +395,8 @@ export const ShiftSummaryView: React.FC<ShiftSummaryViewProps> = ({
 
                   {/* Member Note */}
                   {member.note && member.note !== 'Day Shift' && (
-                    <div className="flex items-start gap-1.5 rounded-lg bg-slate-100/80 dark:bg-[#0D1324] border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-200">
-                      <MessageSquareText className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" />
+                    <div className="flex items-start gap-1.5 rounded-lg bg-slate-100/80 dark:bg-[#0D1324] border border-slate-200 dark:border-slate-800 px-3 py-2 text-[13px] text-slate-700 dark:text-slate-200">
+                      <MessageSquareText className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" />
                       <span>
                         <strong className="text-slate-900 dark:text-white">নোট:</strong>{' '}
                         {member.note}
@@ -412,11 +412,11 @@ export const ShiftSummaryView: React.FC<ShiftSummaryViewProps> = ({
         {/* Right 5 Cols: Combined WhatsApp Preview */}
         <div className="xl:col-span-5 rounded-2xl bg-[#0D131F] border border-slate-800 p-4 sm:p-5 text-slate-100 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
-            <span className="text-xs font-semibold text-slate-300">
+            <span className="text-sm font-semibold text-slate-200">
               WhatsApp Day Shift ID Report প্রিভিউ
             </span>
 
-            <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-300 cursor-pointer select-none">
+            <label className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={includeNotesOnCopy}
@@ -427,7 +427,7 @@ export const ShiftSummaryView: React.FC<ShiftSummaryViewProps> = ({
             </label>
           </div>
 
-          <pre className="font-mono text-xs sm:text-sm leading-relaxed text-slate-100 whitespace-pre-wrap select-all tabular-nums bg-[#111827] rounded-xl p-4 border border-slate-800/90">
+          <pre className="font-mono text-[13px] sm:text-sm leading-relaxed text-slate-100 whitespace-pre-wrap select-all tabular-nums bg-[#111827] rounded-xl p-4 border border-slate-800/90">
             {shiftReportText}
           </pre>
 

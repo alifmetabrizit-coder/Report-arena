@@ -1,0 +1,227 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'alifmetabrizit@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidCount(val) {
+      return val is int && val >= 0 && val <= 999999;
+    }
+
+    function isValidReport(data, reportId) {
+      return data.keys().hasAll([
+        'id', 'name', 'reportDate', 'totalId', 'usaId', 'bdId',
+        'warmupId', 'dlSubmitted', 'dlSuccessful', 'liveId',
+        'posts', 'totalLead', 'note', 'submissionType',
+        'createdByUid', 'teamId', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'name', 'reportDate', 'totalId', 'usaId', 'bdId',
+        'warmupId', 'dlSubmitted', 'dlSuccessful', 'liveId',
+        'posts', 'totalLead', 'note', 'submissionType',
+        'createdByUid', 'teamId', 'createdAt'
+      ]) &&
+      data.id is string && data.id == reportId && data.id.size() >= 1 && data.id.size() <= 128 &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+      data.reportDate is string && data.reportDate.size() == 10 && data.reportDate.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+      isValidCount(data.totalId) &&
+      isValidCount(data.usaId) &&
+      isValidCount(data.bdId) &&
+      isValidCount(data.warmupId) &&
+      isValidCount(data.dlSubmitted) &&
+      isValidCount(data.dlSuccessful) &&
+      isValidCount(data.liveId) &&
+      isValidCount(data.posts) &&
+      isValidCount(data.totalLead) &&
+      data.note is string && data.note.size() <= 300 &&
+      data.submissionType is string && (data.submissionType == 'quick' || data.submissionType == 'full') &&
+      data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+      data.teamId is string && data.teamId == 'day-shift' &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidProfile(data) {
+      return data.keys().hasAll(['name', 'avatar', 'ownerUid', 'updatedByUid', 'teamId', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['name', 'avatar', 'ownerUid', 'updatedByUid', 'teamId', 'createdAt', 'updatedAt']) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+      data.avatar is string && data.avatar.size() <= 200000 &&
+      (data.avatar == '' || data.avatar.matches('^data:image/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$')) &&
+      data.ownerUid is string && data.ownerUid.size() <= 128 &&
+      data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+      data.teamId is string && data.teamId == 'day-shift' &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAppSettings(data) {
+      return data.keys().hasAll(['postsTarget', 'leadsTarget', 'pinConfigured', 'seeded', 'updatedByUid', 'updatedAt']) &&
+      data.keys().hasOnly(['postsTarget', 'leadsTarget', 'pinConfigured', 'seeded', 'updatedByUid', 'updatedAt']) &&
+      data.postsTarget is int && data.postsTarget >= 1 && data.postsTarget <= 9999 &&
+      data.leadsTarget is int && data.leadsTarget >= 1 && data.leadsTarget <= 9999 &&
+      data.pinConfigured is bool &&
+      data.seeded is bool &&
+      data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAdminSecretConfig(data) {
+      return data.keys().hasAll(['pinHash', 'updatedByUid', 'updatedAt']) &&
+      data.keys().hasOnly(['pinHash', 'updatedByUid', 'updatedAt']) &&
+      data.pinHash is string && data.pinHash.size() >= 10 && data.pinHash.size() <= 256 &&
+      data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+      data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+      data.uid is string && data.uid == adminUid && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+      data.createdAt is timestamp;
+    }
+
+    // Startup connection validation path
+    match /test/connection {
+      allow get: if isSignedIn();
+      allow list, write: if false;
+    }
+
+    // Operational daily/quick reports
+    match /reports/{reportId} {
+      allow get: if isVerifiedUser() && isValidId(reportId);
+      allow list: if isVerifiedUser() && resource.data.teamId == 'day-shift';
+      allow create: if isVerifiedUser() &&
+        isValidId(reportId) &&
+        isValidReport(incoming(), reportId) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(reportId) &&
+        isValidReport(incoming(), reportId) &&
+        incoming().id == existing().id &&
+        incoming().teamId == existing().teamId &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          isAdmin() ||
+          (
+            existing().createdByUid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'totalId', 'usaId', 'bdId', 'warmupId',
+              'dlSubmitted', 'dlSuccessful', 'liveId',
+              'posts', 'totalLead', 'note', 'submissionType'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(reportId);
+    }
+
+    // Team profiles and avatars
+    match /profiles/{profileId} {
+      allow get: if isVerifiedUser() && isValidId(profileId);
+      allow list: if isVerifiedUser() && resource.data.teamId == 'day-shift';
+      allow create: if isVerifiedUser() &&
+        isValidId(profileId) &&
+        isValidProfile(incoming()) &&
+        incoming().updatedByUid == request.auth.uid &&
+        (incoming().ownerUid == '' || incoming().ownerUid == request.auth.uid) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(profileId) &&
+        isValidProfile(incoming()) &&
+        incoming().teamId == existing().teamId &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            (existing().ownerUid == '' || existing().ownerUid == request.auth.uid) &&
+            (incoming().ownerUid == existing().ownerUid || incoming().ownerUid == request.auth.uid) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'avatar', 'ownerUid', 'updatedByUid', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(profileId);
+    }
+
+    // Shared app settings (targets, initialization)
+    match /settings/app {
+      allow get: if isVerifiedUser();
+      allow list: if false;
+      allow create: if isAdmin() &&
+        isValidAppSettings(incoming()) &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidAppSettings(incoming()) &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['postsTarget', 'leadsTarget', 'pinConfigured', 'seeded', 'updatedByUid', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Admin PIN secret config (isolated from general settings)
+    match /admin_config/pin {
+      allow get: if isAdmin();
+      allow list: if false;
+      allow create: if isAdmin() &&
+        isValidAdminSecretConfig(incoming()) &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidAdminSecretConfig(incoming()) &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['pinHash', 'updatedByUid', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Delegated admin records
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(adminUid) &&
+        isValidAdminRecord(incoming(), adminUid) &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(adminUid) &&
+        isValidAdminRecord(incoming(), adminUid) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email']);
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "DailyReport": {
+      "title": "DailyReport",
+      "description": "A Day Shift team member's quick or full daily operational report.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "reportDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "totalId": {
+          "type": "integer"
+        },
+        "usaId": {
+          "type": "integer"
+        },
+        "bdId": {
+          "type": "integer"
+        },
+        "warmupId": {
+          "type": "integer"
+        },
+        "dlSubmitted": {
+          "type": "integer"
+        },
+        "dlSuccessful": {
+          "type": "integer"
+        },
+        "liveId": {
+          "type": "integer"
+        },
+        "posts": {
+          "type": "integer"
+        },
+        "totalLead": {
+          "type": "integer"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "submissionType": {
+          "type": "string",
+          "enum": ["quick", "full"]
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "teamId": {
+          "type": "string",
+          "enum": ["day-shift"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "reportDate",
+        "totalId",
+        "usaId",
+        "bdId",
+        "warmupId",
+        "dlSubmitted",
+        "dlSuccessful",
+        "liveId",
+        "posts",
+        "totalLead",
+        "note",
+        "submissionType",
+        "createdByUid",
+        "teamId",
+        "createdAt"
+      ]
+    },
+    "TeamProfile": {
+      "title": "TeamProfile",
+      "description": "Display name and compressed avatar for a Day Shift member.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatar": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "teamId": {
+          "type": "string",
+          "enum": ["day-shift"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "avatar",
+        "ownerUid",
+        "updatedByUid",
+        "teamId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Shared daily targets and initialization status.",
+      "type": "object",
+      "properties": {
+        "postsTarget": {
+          "type": "integer"
+        },
+        "leadsTarget": {
+          "type": "integer"
+        },
+        "pinConfigured": {
+          "type": "boolean"
+        },
+        "seeded": {
+          "type": "boolean"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "postsTarget",
+        "leadsTarget",
+        "pinConfigured",
+        "seeded",
+        "updatedByUid",
+        "updatedAt"
+      ]
+    },
+    "AdminSecretConfig": {
+      "title": "AdminSecretConfig",
+      "description": "Protected salted hash for the admin unlock PIN.",
+      "type": "object",
+      "properties": {
+        "pinHash": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 256
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["pinHash", "updatedByUid", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized admin UID entry.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/DailyReport" },
+      "description": "Day Shift member operational reports."
+    },
+    "/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/TeamProfile" },
+      "description": "Team member display profiles and avatars."
+    },
+    "/settings/app": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Shared daily post/lead targets and app flags."
+    },
+    "/admin_config/pin": {
+      "schema": { "$ref": "#/entities/AdminSecretConfig" },
+      "description": "Admin PIN hash document readable and writable only by admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Delegated admin access records."
+    }
+  }
+}

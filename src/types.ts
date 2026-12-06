@@ -16,6 +16,7 @@ export interface DailyReport extends ReportMetrics {
   reportDate: string; // YYYY-MM-DD
   note?: string;
   submissionType: 'quick' | 'full';
+  createdByUid?: string;
   createdAt: string; // ISO string
 }
 
@@ -62,6 +63,7 @@ export interface AdminStatus {
   configured: boolean;
   envOverride: boolean;
   isAdmin: boolean;
+  isServerAdmin?: boolean;
 }
 
 export type ThemeMode = 'dark' | 'cream';

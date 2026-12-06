@@ -1,14 +1,44 @@
 import {useCallback, useEffect, useMemo, useState} from 'react';
-import {CheckCircle2, AlertCircle} from 'lucide-react';
+import {AlertCircle, CheckCircle2, Loader2, Users} from 'lucide-react';
+import {onAuthStateChanged, signOut, type User} from 'firebase/auth';
+import {
+  collection,
+  doc,
+  limit,
+  onSnapshot,
+  query,
+  where,
+} from 'firebase/firestore';
+import {
+  auth,
+  db,
+  handleFirestoreError,
+  OperationType,
+} from './firebase';
 import type {
   AdminStatus,
   DailyReport,
   DailyTargets,
-  LeaderboardEntry,
   ReportMetrics,
   ThemeMode,
   UserProfile,
 } from './types';
+import {
+  checkIsServerAdmin,
+  computeLeaderboardFromReports,
+  DEFAULT_TARGETS,
+  formatFirestoreTimestamp,
+  readAdminPinHash,
+  saveAdminPinAndSettings,
+  saveAppTargets,
+  saveProfileToFirestore,
+  seedInitialDayShiftTeam,
+  submitReportToFirestore,
+  toSafeInt,
+  verifyAdminPinHash,
+  type AppSettingsDoc,
+} from './services/firestoreStore';
+import {AuthScreen} from './components/AuthScreen';
 import {BannerHeader} from './components/BannerHeader';
 import {QuickReportCard} from './components/QuickReportCard';
 import {BossModal} from './components/BossMonitor';
@@ -35,12 +65,45 @@ const DEFAULT_METRICS: ReportMetrics = {
   totalLead: 4,
 };
 
-const DEFAULT_TARGETS: DailyTargets = {
-  postsTarget: 30,
-  leadsTarget: 5,
-};
+const ADMIN_UNLOCK_STORAGE_KEY = 'dayshift_admin_unlock';
+
+function readStoredAdminUnlock(uid: string): string | null {
+  try {
+    const raw = localStorage.getItem(ADMIN_UNLOCK_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as {uid?: string; pinSig?: string};
+    if (parsed.uid === uid && typeof parsed.pinSig === 'string') {
+      return parsed.pinSig;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+function writeStoredAdminUnlock(uid: string, pinHash: string): void {
+  try {
+    localStorage.setItem(
+      ADMIN_UNLOCK_STORAGE_KEY,
+      JSON.stringify({uid, pinSig: pinHash.slice(0, 24)}),
+    );
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clearStoredAdminUnlock(): void {
+  try {
+    localStorage.removeItem(ADMIN_UNLOCK_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export default function App() {
+  const [authReady, setAuthReady] = useState(false);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+
   const [userName, setUserName] = useState<string>(() => {
     const params = new URLSearchParams(window.location.search);
     const urlUser = params.get('user')?.trim();
@@ -66,24 +129,27 @@ export default function App() {
   const [note, setNote] = useState<string>('');
 
   const [allReports, setAllReports] = useState<DailyReport[]>([]);
-  const [knownUsers, setKnownUsers] = useState<string[]>(['Alif']);
   const [profiles, setProfiles] = useState<Record<string, UserProfile>>({});
-  const [targets, setTargets] = useState<DailyTargets>(DEFAULT_TARGETS);
-  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [appSettings, setAppSettings] = useState<AppSettingsDoc>({
+    postsTarget: DEFAULT_TARGETS.postsTarget,
+    leadsTarget: DEFAULT_TARGETS.leadsTarget,
+    pinConfigured: false,
+    seeded: false,
+  });
+  const [isServerAdmin, setIsServerAdmin] = useState<boolean>(false);
+  const [storedPinHash, setStoredPinHash] = useState<string | null>(null);
+  const [isPinUnlocked, setIsPinUnlocked] = useState<boolean>(false);
+
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSubmittingQuick, setIsSubmittingQuick] = useState<boolean>(false);
   const [isSubmittingFull, setIsSubmittingFull] = useState<boolean>(false);
-  const [hasInitializedMetrics, setHasInitializedMetrics] = useState<boolean>(false);
+  const [isSeedingTeam, setIsSeedingTeam] = useState<boolean>(false);
+  const [hasAppliedInitialMetrics, setHasAppliedInitialMetrics] =
+    useState<boolean>(false);
   const [justSubmitted, setJustSubmitted] = useState<boolean>(false);
   const [bossModalOpen, setBossModalOpen] = useState<boolean>(false);
   const [celebrationOpen, setCelebrationOpen] = useState<boolean>(false);
   const [adminModalOpen, setAdminModalOpen] = useState<boolean>(false);
-  const [adminToken, setAdminToken] = useState<string | null>(null);
-  const [adminStatus, setAdminStatus] = useState<AdminStatus>({
-    configured: false,
-    envOverride: false,
-    isAdmin: false,
-  });
   const [profileModalTarget, setProfileModalTarget] = useState<string | null>(null);
 
   const [toast, setToast] = useState<{
@@ -115,98 +181,232 @@ export default function App() {
     localStorage.setItem('daily_update_user_name', userName);
   }, [userName]);
 
-  const fetchAllData = useCallback(
-    async (applyLatestToForm = false) => {
-      setIsLoading(true);
-      try {
-        const [reportsRes, lbRes, adminRes] = await Promise.all([
-          fetch('/api/reports'),
-          fetch('/api/leaderboard'),
-          fetch('/api/admin/status', {
-            headers: adminToken
-              ? {Authorization: `Bearer ${adminToken}`}
-              : undefined,
-          }),
-        ]);
-        if (!reportsRes.ok || !lbRes.ok) {
-          throw new Error('Failed to fetch data');
-        }
-        const reportsJson = (await reportsRes.json()) as {
-          reports: DailyReport[];
-          users: string[];
-          profiles?: Record<string, UserProfile>;
-          targets?: DailyTargets;
-        };
-        const lbJson = (await lbRes.json()) as {
-          leaderboard: LeaderboardEntry[];
-        };
-        if (adminRes.ok) {
-          const adminJson = (await adminRes.json()) as AdminStatus;
-          setAdminStatus(adminJson);
-          if (!adminJson.isAdmin && adminToken) {
-            setAdminToken(null);
-          }
-        }
-
-        setAllReports(reportsJson.reports);
-        if (reportsJson.profiles) {
-          setProfiles(reportsJson.profiles);
-        }
-        if (reportsJson.targets) {
-          setTargets(reportsJson.targets);
-        }
-        const mergedUsers = Array.from(
-          new Set([userName, ...(reportsJson.users || [])]),
-        ).filter(Boolean);
-        setKnownUsers(mergedUsers);
-        setLeaderboard(lbJson.leaderboard);
-
-        if (applyLatestToForm) {
-          const userLatest = reportsJson.reports.find(
-            (r) => r.name.toLowerCase() === userName.toLowerCase(),
-          );
-          if (userLatest) {
-            setMetrics({
-              totalId: userLatest.totalId,
-              usaId: userLatest.usaId,
-              bdId: userLatest.bdId,
-              warmupId: userLatest.warmupId,
-              dlSubmitted: userLatest.dlSubmitted,
-              dlSuccessful: userLatest.dlSuccessful,
-              liveId: userLatest.liveId,
-              posts: userLatest.posts,
-              totalLead: userLatest.totalLead,
-            });
-          }
-        }
-      } catch {
-        showToast('ডাটা লোড করতে সমস্যা হয়েছে', 'error');
-      } finally {
+  // Listen to Firebase Auth state
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setFirebaseUser(user);
+      setAuthReady(true);
+      if (!user) {
+        setIsServerAdmin(false);
+        setStoredPinHash(null);
+        setIsPinUnlocked(false);
+        setAllReports([]);
+        setProfiles({});
         setIsLoading(false);
       }
-    },
-    [userName, adminToken, showToast],
+    });
+    return unsubscribe;
+  }, []);
+
+  const uid = firebaseUser?.uid ?? '';
+  const userEmail = firebaseUser?.email ?? '';
+  const emailVerified = Boolean(firebaseUser?.emailVerified);
+
+  // Resolve server admin status & persistent PIN state
+  useEffect(() => {
+    if (!authReady || !uid || !emailVerified) return;
+    let cancelled = false;
+
+    const loadAdminState = async () => {
+      try {
+        const serverAdmin = await checkIsServerAdmin(uid, userEmail, emailVerified);
+        if (cancelled) return;
+        setIsServerAdmin(serverAdmin);
+
+        if (serverAdmin) {
+          const pinHash = await readAdminPinHash();
+          if (cancelled) return;
+          setStoredPinHash(pinHash);
+          if (pinHash) {
+            const unlockedSig = readStoredAdminUnlock(uid);
+            setIsPinUnlocked(unlockedSig === pinHash.slice(0, 24));
+          } else {
+            setIsPinUnlocked(false);
+          }
+        } else {
+          setStoredPinHash(null);
+          setIsPinUnlocked(false);
+        }
+      } catch (err) {
+        console.error('Admin check error:', err);
+      }
+    };
+
+    void loadAdminState();
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, uid, userEmail, emailVerified]);
+
+  // Attach real-time Firestore listeners only when authenticated & verified
+  useEffect(() => {
+    if (!authReady || !uid || !emailVerified) return;
+    setIsLoading(true);
+
+    const reportsQuery = query(
+      collection(db, 'reports'),
+      where('teamId', '==', 'day-shift'),
+      limit(500),
+    );
+    const unsubReports = onSnapshot(
+      reportsQuery,
+      (snapshot) => {
+        const nextReports: DailyReport[] = snapshot.docs
+          .map((d) => {
+            const raw = d.data() as Record<string, unknown>;
+            return {
+              id: typeof raw.id === 'string' ? raw.id : d.id,
+              name: typeof raw.name === 'string' ? raw.name : 'Member',
+              reportDate:
+                typeof raw.reportDate === 'string'
+                  ? raw.reportDate
+                  : getTodayDateString(),
+              totalId: toSafeInt(raw.totalId),
+              usaId: toSafeInt(raw.usaId),
+              bdId: toSafeInt(raw.bdId),
+              warmupId: toSafeInt(raw.warmupId),
+              dlSubmitted: toSafeInt(raw.dlSubmitted),
+              dlSuccessful: toSafeInt(raw.dlSuccessful),
+              liveId: toSafeInt(raw.liveId),
+              posts: toSafeInt(raw.posts),
+              totalLead: toSafeInt(raw.totalLead),
+              note: typeof raw.note === 'string' ? raw.note : '',
+              submissionType:
+                raw.submissionType === 'full'
+                  ? ('full' as const)
+                  : ('quick' as const),
+              createdByUid:
+                typeof raw.createdByUid === 'string'
+                  ? raw.createdByUid
+                  : undefined,
+              createdAt: formatFirestoreTimestamp(raw.createdAt),
+            };
+          })
+          .sort(
+            (a, b) =>
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+          );
+        setAllReports(nextReports);
+        setIsLoading(false);
+      },
+      (error) => {
+        setIsLoading(false);
+        handleFirestoreError(error, OperationType.LIST, 'reports');
+      },
+    );
+
+    const profilesQuery = query(
+      collection(db, 'profiles'),
+      where('teamId', '==', 'day-shift'),
+      limit(100),
+    );
+    const unsubProfiles = onSnapshot(
+      profilesQuery,
+      (snapshot) => {
+        const nextProfiles: Record<string, UserProfile> = {};
+        for (const d of snapshot.docs) {
+          const raw = d.data() as {name?: string; avatar?: string};
+          if (raw?.name) {
+            nextProfiles[raw.name.trim().toLowerCase()] = {
+              name: raw.name.trim(),
+              avatar: raw.avatar || undefined,
+            };
+          }
+        }
+        setProfiles(nextProfiles);
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, 'profiles');
+      },
+    );
+
+    const settingsRef = doc(db, 'settings', 'app');
+    const unsubSettings = onSnapshot(
+      settingsRef,
+      (snap) => {
+        if (snap.exists()) {
+          const raw = snap.data() as Partial<AppSettingsDoc>;
+          setAppSettings({
+            postsTarget: Math.max(
+              1,
+              toSafeInt(raw.postsTarget, DEFAULT_TARGETS.postsTarget, 9999),
+            ),
+            leadsTarget: Math.max(
+              1,
+              toSafeInt(raw.leadsTarget, DEFAULT_TARGETS.leadsTarget, 9999),
+            ),
+            pinConfigured: Boolean(raw.pinConfigured),
+            seeded: Boolean(raw.seeded),
+          });
+        }
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.GET, 'settings/app');
+      },
+    );
+
+    return () => {
+      unsubReports();
+      unsubProfiles();
+      unsubSettings();
+    };
+  }, [authReady, uid, emailVerified]);
+
+  // Apply active user's latest saved report metrics once on first data load
+  useEffect(() => {
+    if (hasAppliedInitialMetrics || allReports.length === 0) return;
+    const matched = allReports.find(
+      (r) => r.name.toLowerCase() === userName.toLowerCase(),
+    );
+    if (matched) {
+      setMetrics({
+        totalId: matched.totalId,
+        usaId: matched.usaId,
+        bdId: matched.bdId,
+        warmupId: matched.warmupId,
+        dlSubmitted: matched.dlSubmitted,
+        dlSuccessful: matched.dlSuccessful,
+        liveId: matched.liveId,
+        posts: matched.posts,
+        totalLead: matched.totalLead,
+      });
+    }
+    setHasAppliedInitialMetrics(true);
+  }, [allReports, userName, hasAppliedInitialMetrics]);
+
+  const targets: DailyTargets = useMemo(
+    () => ({
+      postsTarget: appSettings.postsTarget,
+      leadsTarget: appSettings.leadsTarget,
+    }),
+    [appSettings.postsTarget, appSettings.leadsTarget],
   );
 
-  useEffect(() => {
-    if (!hasInitializedMetrics) {
-      setHasInitializedMetrics(true);
-      fetchAllData(true);
-    }
-  }, [fetchAllData, hasInitializedMetrics]);
+  const adminStatus: AdminStatus = useMemo(
+    () => ({
+      configured: Boolean(appSettings.pinConfigured || storedPinHash),
+      envOverride: false,
+      isAdmin: Boolean(isServerAdmin && isPinUnlocked),
+      isServerAdmin,
+    }),
+    [appSettings.pinConfigured, storedPinHash, isServerAdmin, isPinUnlocked],
+  );
 
-  // Keep leaderboard, shift summary, and targets synced across all 7 Day Shift members
-  useEffect(() => {
-    const interval = setInterval(() => {
-      fetchAllData(false);
-    }, 15000);
-    const onFocus = () => fetchAllData(false);
-    window.addEventListener('focus', onFocus);
-    return () => {
-      clearInterval(interval);
-      window.removeEventListener('focus', onFocus);
-    };
-  }, [fetchAllData]);
+  const knownUsers = useMemo(() => {
+    const names = new Set<string>([userName]);
+    for (const r of allReports) {
+      if (r.name.trim()) names.add(r.name.trim());
+    }
+    for (const p of Object.values(profiles)) {
+      if (p.name.trim()) names.add(p.name.trim());
+    }
+    return Array.from(names).filter(Boolean);
+  }, [userName, allReports, profiles]);
+
+  const leaderboard = useMemo(
+    () => computeLeaderboardFromReports(allReports, profiles),
+    [allReports, profiles],
+  );
 
   const todayDate = getTodayDateString();
 
@@ -313,6 +513,7 @@ export default function App() {
   };
 
   const submitReport = async (submissionType: 'quick' | 'full') => {
+    if (!uid) return;
     if (submissionType === 'quick') {
       setIsSubmittingQuick(true);
     } else {
@@ -323,21 +524,14 @@ export default function App() {
     const prevSavedLeads = todaySavedLeads;
 
     try {
-      const res = await fetch('/api/reports', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          name: userName,
-          reportDate,
-          ...metrics,
-          note,
-          submissionType,
-        }),
+      await submitReportToFirestore({
+        uid,
+        name: userName,
+        reportDate,
+        metrics,
+        note,
+        submissionType,
       });
-      if (!res.ok) {
-        throw new Error('Failed to save');
-      }
-      await fetchAllData(false);
       setJustSubmitted(true);
       showToast(
         submissionType === 'full'
@@ -345,7 +539,6 @@ export default function App() {
           : 'কুইক আপডেট সেভ হয়েছে।',
       );
 
-      // Trigger celebration modal if user reached/completed today's target
       if (submissionType === 'full' && reportDate === todayDate) {
         const hitPostsNow =
           metrics.posts >= targets.postsTarget &&
@@ -372,86 +565,75 @@ export default function App() {
   const handleRequireAdmin = () => {
     setAdminModalOpen(true);
     showToast(
-      adminStatus.configured
-        ? 'এই কাজের জন্য Alif-এর অ্যাডমিন পিন দিন'
-        : 'প্রথমবার অ্যাডমিন পিন সেট করুন (Alif)',
+      !isServerAdmin
+        ? 'অ্যাডমিন অ্যাকাউন্ট দিয়ে সাইন ইন করুন'
+        : adminStatus.configured
+          ? 'এই কাজের জন্য Alif-এর অ্যাডমিন পিন দিন'
+          : 'প্রথমবার অ্যাডমিন পিন সেট করুন (Alif)',
     );
   };
 
   const handleSetupAdminPin = async (pin: string) => {
-    const res = await fetch('/api/admin/setup', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({pin}),
-    });
-    const json = (await res.json()) as {token?: string; error?: string};
-    if (!res.ok || !json.token) {
-      throw new Error(json.error || 'অ্যাডমিন পিন সেট করা যায়নি');
+    if (!uid || !isServerAdmin) {
+      throw new Error('শুধুমাত্র Alif-এর অ্যাডমিন অ্যাকাউন্ট থেকে পিন সেট করা যাবে');
     }
-    setAdminToken(json.token);
-    setAdminStatus({configured: true, envOverride: false, isAdmin: true});
-    showToast('অ্যাডমিন পিন সেট ও আনলক হয়েছে (Alif)!');
+    const newHash = await saveAdminPinAndSettings(uid, pin, appSettings);
+    setStoredPinHash(newHash);
+    setIsPinUnlocked(true);
+    writeStoredAdminUnlock(uid, newHash);
+    showToast('অ্যাডমিন পিন স্থায়ীভাবে সেভ ও আনলক হয়েছে (Alif)!');
   };
 
   const handleLoginAdminPin = async (pin: string) => {
-    const res = await fetch('/api/admin/login', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({pin}),
-    });
-    const json = (await res.json()) as {token?: string; error?: string};
-    if (!res.ok || !json.token) {
-      throw new Error(json.error || 'ভুল অ্যাডমিন পিন!');
+    if (!uid || !isServerAdmin) {
+      throw new Error('অ্যাডমিন অ্যাকাউন্ট দিয়ে সাইন ইন করুন');
     }
-    setAdminToken(json.token);
-    setAdminStatus((prev) => ({...prev, configured: true, isAdmin: true}));
+    const hash = storedPinHash ?? (await readAdminPinHash());
+    if (!hash) {
+      throw new Error('এখনো কোনো পিন সেট করা হয়নি');
+    }
+    setStoredPinHash(hash);
+    const ok = await verifyAdminPinHash(pin, hash);
+    if (!ok) {
+      throw new Error('ভুল অ্যাডমিন পিন!');
+    }
+    setIsPinUnlocked(true);
+    writeStoredAdminUnlock(uid, hash);
     showToast('অ্যাডমিন মোড আনলক হয়েছে (Alif)!');
   };
 
   const handleChangeAdminPin = async (newPin: string) => {
-    const res = await fetch('/api/admin/change-pin', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(adminToken ? {Authorization: `Bearer ${adminToken}`} : {}),
-      },
-      body: JSON.stringify({newPin}),
-    });
-    const json = (await res.json()) as {ok?: boolean; error?: string};
-    if (!res.ok) {
-      throw new Error(json.error || 'পিন পরিবর্তন করা যায়নি');
+    if (!uid || !isServerAdmin) {
+      throw new Error('অ্যাডমিন অনুমতি নেই');
     }
-    showToast('নতুন অ্যাডমিন পিন সেভ হয়েছে!');
+    const newHash = await saveAdminPinAndSettings(uid, newPin, appSettings);
+    setStoredPinHash(newHash);
+    setIsPinUnlocked(true);
+    writeStoredAdminUnlock(uid, newHash);
+    showToast('নতুন অ্যাডমিন পিন স্থায়ীভাবে সেভ হয়েছে!');
   };
 
   const handleLogoutAdmin = () => {
-    setAdminToken(null);
-    setAdminStatus((prev) => ({...prev, isAdmin: false}));
+    clearStoredAdminUnlock();
+    setIsPinUnlocked(false);
     showToast('অ্যাডমিন মোড লক করা হয়েছে');
   };
 
+  const handleSignOutGoogle = async () => {
+    clearStoredAdminUnlock();
+    await signOut(auth);
+    showToast('লগআউট সম্পন্ন হয়েছে');
+  };
+
   const handleSaveTargets = async (next: DailyTargets) => {
+    if (!uid || !adminStatus.isAdmin) {
+      handleRequireAdmin();
+      return;
+    }
     try {
-      const res = await fetch('/api/targets', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(adminToken ? {Authorization: `Bearer ${adminToken}`} : {}),
-        },
-        body: JSON.stringify(next),
-      });
-      if (res.status === 401) {
-        setAdminToken(null);
-        setAdminStatus((prev) => ({...prev, isAdmin: false}));
-        setAdminModalOpen(true);
-        showToast('টার্গেট বদলাতে অ্যাডমিন পিন দিন', 'error');
-        return;
-      }
-      if (!res.ok) throw new Error('Failed to save targets');
-      const json = (await res.json()) as {targets: DailyTargets};
-      setTargets(json.targets);
+      const saved = await saveAppTargets(uid, next, appSettings);
       showToast(
-        `ডেইলি টার্গেট আপডেট হয়েছে: ${json.targets.postsTarget} পোস্ট ও ${json.targets.leadsTarget} লিড!`,
+        `ডেইলি টার্গেট আপডেট হয়েছে: ${saved.postsTarget} পোস্ট ও ${saved.leadsTarget} লিড!`,
       );
     } catch {
       showToast('টার্গেট সেভ করতে সমস্যা হয়েছে', 'error');
@@ -467,22 +649,22 @@ export default function App() {
     newName: string;
     avatar: string | undefined;
   }) => {
-    const res = await fetch('/api/profiles', {
-      method: 'PUT',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({oldName, name: newName, avatar}),
+    if (!uid) return;
+    await saveProfileToFirestore({
+      uid,
+      isAdmin: adminStatus.isAdmin,
+      oldName,
+      newName,
+      avatar,
+      reports: allReports,
     });
-    if (!res.ok) {
-      throw new Error('Failed to save profile');
-    }
     if (userName.toLowerCase() === oldName.toLowerCase()) {
       setUserName(newName);
       const url = new URL(window.location.href);
       url.searchParams.set('user', newName);
       window.history.replaceState({}, '', url.toString());
     }
-    await fetchAllData(false);
-    showToast(`${newName}-এর প্রোফাইল ও ছবি সেভ হয়েছে!`);
+    showToast(`${newName}-এর প্রোফাইল ও ছবি স্থায়ীভাবে সেভ হয়েছে!`);
   };
 
   const handleCopyProfileLink = async (name: string) => {
@@ -495,6 +677,34 @@ export default function App() {
       showToast(`লিংক: ${url.toString()}`);
     }
   };
+
+  const handleSeedDefaultTeam = async () => {
+    if (!uid || !adminStatus.isAdmin) {
+      handleRequireAdmin();
+      return;
+    }
+    setIsSeedingTeam(true);
+    try {
+      await seedInitialDayShiftTeam(uid, appSettings);
+      showToast('ডে-শিফটের ৭ জন সদস্যের ডাটা সফলভাবে যুক্ত হয়েছে!');
+    } catch {
+      showToast('টিম ডাটা যুক্ত করতে সমস্যা হয়েছে', 'error');
+    } finally {
+      setIsSeedingTeam(false);
+    }
+  };
+
+  if (!authReady) {
+    return (
+      <div className="min-h-screen bg-[#0B0F17] text-slate-100 flex items-center justify-center">
+        <Loader2 className="w-7 h-7 animate-spin text-[#2563EB]" />
+      </div>
+    );
+  }
+
+  if (!firebaseUser) {
+    return <AuthScreen pendingUserName={userName} />;
+  }
 
   const activeUserAvatar = profiles[userName.toLowerCase()]?.avatar;
   const modalTargetKey = profileModalTarget?.toLowerCase() ?? '';
@@ -514,7 +724,7 @@ export default function App() {
           onToggleTheme={() =>
             setTheme((prev) => (prev === 'dark' ? 'cream' : 'dark'))
           }
-          onReload={() => fetchAllData(false)}
+          onReload={() => showToast('সব ডাটা ক্লাউডের সাথে লাইভ সিঙ্ক হচ্ছে')}
           isReloading={isLoading}
           activeTab={activeTab}
           onChangeTab={setActiveTab}
@@ -526,7 +736,34 @@ export default function App() {
           isAdmin={adminStatus.isAdmin}
           adminConfigured={adminStatus.configured}
           onOpenAdminModal={() => setAdminModalOpen(true)}
+          onSignOutGoogle={handleSignOutGoogle}
         />
+
+        {allReports.length === 0 && !isLoading && isServerAdmin && !appSettings.seeded && (
+          <div className="rounded-2xl p-4 bg-blue-500/10 border border-blue-500/30 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-sm font-medium text-slate-800 dark:text-slate-200">
+              <Users className="w-5 h-5 text-[#2563EB] dark:text-sky-400 shrink-0" />
+              <span>
+                ক্লাউড ডাটাবেস প্রস্তুত! চাইলে ১ ক্লিকে ডে-শিফটের ৭ জন টিম মেম্বারের প্রাথমিক ডাটা যুক্ত করতে পারেন।
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleSeedDefaultTeam}
+              disabled={isSeedingTeam}
+              className="press-feedback h-9.5 px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
+            >
+              {isSeedingTeam ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>যুক্ত হচ্ছে...</span>
+                </>
+              ) : (
+                <span>৭ জন টিম মেম্বার যুক্ত করুন</span>
+              )}
+            </button>
+          </div>
+        )}
 
         {activeTab === 'report' ? (
           <div className="space-y-5">
@@ -644,11 +881,13 @@ export default function App() {
       <AdminModal
         open={adminModalOpen}
         adminStatus={adminStatus}
+        userEmail={userEmail}
         onClose={() => setAdminModalOpen(false)}
         onSetupAdminPin={handleSetupAdminPin}
         onLoginAdminPin={handleLoginAdminPin}
         onChangeAdminPin={handleChangeAdminPin}
         onLogoutAdmin={handleLogoutAdmin}
+        onSignOutGoogle={handleSignOutGoogle}
       />
 
       <BossModal

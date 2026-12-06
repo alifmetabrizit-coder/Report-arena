@@ -12,21 +12,25 @@ import type {AdminStatus} from '../types';
 interface AdminModalProps {
   open: boolean;
   adminStatus: AdminStatus;
+  userEmail?: string | null;
   onClose: () => void;
   onSetupAdminPin: (pin: string) => Promise<void>;
   onLoginAdminPin: (pin: string) => Promise<void>;
   onChangeAdminPin: (newPin: string) => Promise<void>;
   onLogoutAdmin: () => void;
+  onSignOutGoogle: () => void;
 }
 
 export const AdminModal: React.FC<AdminModalProps> = ({
   open,
   adminStatus,
+  userEmail,
   onClose,
   onSetupAdminPin,
   onLoginAdminPin,
   onChangeAdminPin,
   onLogoutAdmin,
+  onSignOutGoogle,
 }) => {
   const [pin, setPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
@@ -106,6 +110,8 @@ export const AdminModal: React.FC<AdminModalProps> = ({
     }
   };
 
+  const canManageAdmin = Boolean(adminStatus.isServerAdmin);
+
   return (
     <div
       role="dialog"
@@ -126,11 +132,13 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               <ShieldAlert className="w-5 h-5 text-[#2563EB]" />
             )}
             <h3 className="text-base font-extrabold text-white">
-              {!adminStatus.configured
-                ? 'অ্যাডমিন পিন সেট করুন (Alif)'
-                : adminStatus.isAdmin
-                  ? 'অ্যাডমিন কন্ট্রোল (Alif)'
-                  : 'অ্যাডমিন পিন দিন (Alif)'}
+              {!canManageAdmin
+                ? 'অ্যাডমিন অ্যাক্সেস সীমাবদ্ধ'
+                : !adminStatus.configured
+                  ? 'অ্যাডমিন পিন সেট করুন (Alif)'
+                  : adminStatus.isAdmin
+                    ? 'অ্যাডমিন কন্ট্রোল (Alif)'
+                    : 'অ্যাডমিন পিন দিন (Alif)'}
             </h3>
           </div>
           <button
@@ -143,10 +151,27 @@ export const AdminModal: React.FC<AdminModalProps> = ({
           </button>
         </div>
 
-        {!adminStatus.configured ? (
+        {!canManageAdmin ? (
+          <div className="space-y-4">
+            <p className="text-sm text-slate-300 leading-relaxed">
+              আপনি বর্তমানে <strong className="text-white">{userEmail || 'অন্য অ্যাকাউন্ট'}</strong> দিয়ে লগইন আছেন। অ্যাডমিন কন্ট্রোল শুধুমাত্র <strong className="text-sky-400">alifmetabrizit@gmail.com</strong> অ্যাকাউন্টের জন্য সংরক্ষিত।
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onSignOutGoogle();
+              }}
+              className="press-feedback w-full h-11 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Unlock className="w-4 h-4" />
+              <span>অ্যাকাউন্ট পরিবর্তন করুন</span>
+            </button>
+          </div>
+        ) : !adminStatus.configured ? (
           <form onSubmit={handleSetup} className="space-y-4">
             <p className="text-xs text-slate-300 leading-relaxed">
-              প্রথমবার আপনার অ্যাডমিন পিন সেট করুন। এই পিন ছাড়া টিমের কেউ ডেইলি টার্গেট বদলাতে, কারো রিপোর্ট ডিলিট করতে বা অন্যদের প্রোফাইল এডিট করতে পারবে না।
+              একবার আপনার অ্যাডমিন পিন সেট করুন—এটি স্থায়ীভাবে ক্লাউড ডাটাবেসে সেভ থাকবে এবং অ্যাপ আপডেট হলেও আর হারাবে না।
             </p>
 
             <label className="block space-y-1.5">

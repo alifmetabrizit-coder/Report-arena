@@ -52,7 +52,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     setIsProcessingImg(true);
     setErrorMsg(null);
     try {
-      const resized = await resizeImageToAvatarDataUrl(file, 180);
+      const resized = await resizeImageToAvatarDataUrl(file, 140);
       setAvatarDraft(resized);
     } catch {
       setErrorMsg('ছবিটি প্রসেস করা যায়নি, অন্য একটি ছবি দিন।');

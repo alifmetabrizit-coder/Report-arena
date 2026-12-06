@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Link2,
+  LogOut,
   MessageSquareWarning,
   Moon,
   Pencil,
@@ -30,6 +31,7 @@ interface BannerHeaderProps {
   isAdmin: boolean;
   adminConfigured: boolean;
   onOpenAdminModal: () => void;
+  onSignOutGoogle: () => void;
 }
 
 export const BannerHeader: React.FC<BannerHeaderProps> = ({
@@ -50,6 +52,7 @@ export const BannerHeader: React.FC<BannerHeaderProps> = ({
   isAdmin,
   adminConfigured,
   onOpenAdminModal,
+  onSignOutGoogle,
 }) => {
   return (
     <header>
@@ -213,6 +216,16 @@ export const BannerHeader: React.FC<BannerHeaderProps> = ({
                 <span>অ্যাডমিন</span>
               </>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onSignOutGoogle}
+            title="Google অ্যাকাউন্ট পরিবর্তন / লগআউট"
+            aria-label="লগআউট"
+            className="press-feedback h-9.5 w-9.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700/80 inline-flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
           </button>
         </div>
       </div>

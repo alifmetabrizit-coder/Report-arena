@@ -1,0 +1,6 @@
+{
+  "name": "Daily Update & WhatsApp Report Tracker",
+  "description": "Interactive daily ID, leads, and WhatsApp report tracker with live analytics and team leaderboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

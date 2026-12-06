@@ -7,6 +7,7 @@ import {
   ClipboardList,
   Copy,
   MessageSquareText,
+  Trash2,
   Users,
 } from 'lucide-react';
 import type {
@@ -31,6 +32,7 @@ interface ShiftSummaryViewProps {
   isAdmin: boolean;
   onChangeSelectedDate: (date: string) => void;
   onSelectUser: (name: string) => void;
+  onDeleteMember?: (name: string) => Promise<void>;
   onBackToReport: () => void;
   onCopySuccess: (msg: string) => void;
 }
@@ -55,12 +57,14 @@ export const ShiftSummaryView: React.FC<ShiftSummaryViewProps> = ({
   isAdmin,
   onChangeSelectedDate,
   onSelectUser,
+  onDeleteMember,
   onBackToReport,
   onCopySuccess,
 }) => {
   const [fallbackToLatest, setFallbackToLatest] = useState(true);
   const [includeNotesOnCopy, setIncludeNotesOnCopy] = useState(false);
   const [copiedJustNow, setCopiedJustNow] = useState(false);
+  const [confirmDeleteName, setConfirmDeleteName] = useState<string | null>(null);
 
   const memberSummaries = useMemo<ShiftMemberSummary[]>(() => {
     const namesMap = new Map<string, string>();
@@ -334,11 +338,38 @@ export const ShiftSummaryView: React.FC<ShiftSummaryViewProps> = ({
                       )}
                     </div>
 
-                    {member.lastUpdated && (
-                      <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                        {formatTimestampShort(member.lastUpdated)}
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {member.lastUpdated && (
+                        <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                          {formatTimestampShort(member.lastUpdated)}
+                        </span>
+                      )}
+
+                      {isAdmin && onDeleteMember && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (confirmDeleteName !== member.name) {
+                              setConfirmDeleteName(member.name);
+                              return;
+                            }
+                            setConfirmDeleteName(null);
+                            await onDeleteMember(member.name);
+                          }}
+                          title="সদস্য ও ডুপ্লিকেট ডাটা মুছুন"
+                          className={`press-feedback h-7 px-2 rounded-md text-xs font-semibold inline-flex items-center gap-1 cursor-pointer ${
+                            confirmDeleteName === member.name
+                              ? 'bg-rose-600 text-white'
+                              : 'bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 dark:text-rose-400'
+                          }`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          {confirmDeleteName === member.name && (
+                            <span>নিশ্চিত?</span>
+                          )}
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   {/* Metrics Grid */}

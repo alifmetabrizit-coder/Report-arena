@@ -275,13 +275,17 @@ export async function saveProfileToFirestore(payload: {
   newName: string;
   avatar: string | undefined;
   reports: DailyReport[];
-}): Promise<void> {
-  const cleanNewName = payload.newName.trim().slice(0, 40);
+}): Promise<string> {
+  const requestedName = payload.newName.trim().slice(0, 40);
+  const cleanOldName = payload.oldName.trim().slice(0, 40);
+  const cleanNewName = payload.isAdmin
+    ? requestedName
+    : cleanOldName || requestedName;
   if (!cleanNewName) {
     throw new Error('নাম খালি রাখা যাবে না');
   }
   const cleanAvatar = (payload.avatar ?? '').slice(0, 200000);
-  const oldId = normalizeProfileId(payload.oldName || cleanNewName);
+  const oldId = normalizeProfileId(cleanOldName || cleanNewName);
   const newId = normalizeProfileId(cleanNewName);
   const targetRef = doc(db, 'profiles', newId);
   const path = `profiles/${newId}`;
@@ -318,15 +322,13 @@ export async function saveProfileToFirestore(payload: {
       await deleteDoc(doc(db, 'profiles', oldId));
     }
 
-    // If renamed, sync matching reports
     if (
-      payload.oldName &&
-      payload.oldName.trim().toLowerCase() !== cleanNewName.toLowerCase()
+      payload.isAdmin &&
+      cleanOldName &&
+      cleanOldName.toLowerCase() !== cleanNewName.toLowerCase()
     ) {
       const matching = payload.reports.filter(
-        (r) =>
-          r.name.trim().toLowerCase() === payload.oldName.trim().toLowerCase() &&
-          (payload.isAdmin || r.createdByUid === payload.uid),
+        (r) => r.name.trim().toLowerCase() === cleanOldName.toLowerCase(),
       );
       if (matching.length > 0) {
         const batch = writeBatch(db);
@@ -336,8 +338,33 @@ export async function saveProfileToFirestore(payload: {
         await batch.commit();
       }
     }
+    return cleanNewName;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteMemberFromFirestore(
+  memberName: string,
+  reports: DailyReport[],
+): Promise<void> {
+  const cleanName = memberName.trim();
+  if (!cleanName) return;
+  const profileId = normalizeProfileId(cleanName);
+  const path = `profiles/${profileId}`;
+
+  try {
+    const matching = reports.filter(
+      (r) => r.name.trim().toLowerCase() === cleanName.toLowerCase(),
+    );
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'profiles', profileId));
+    for (const r of matching.slice(0, 400)) {
+      batch.delete(doc(db, 'reports', r.id));
+    }
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
 

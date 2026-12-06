@@ -27,6 +27,7 @@ import {
   checkIsServerAdmin,
   computeLeaderboardFromReports,
   DEFAULT_TARGETS,
+  deleteMemberFromFirestore,
   formatFirestoreTimestamp,
   readAdminPinHash,
   saveAdminPinAndSettings,
@@ -650,7 +651,7 @@ export default function App() {
     avatar: string | undefined;
   }) => {
     if (!uid) return;
-    await saveProfileToFirestore({
+    const savedName = await saveProfileToFirestore({
       uid,
       isAdmin: adminStatus.isAdmin,
       oldName,
@@ -659,12 +660,31 @@ export default function App() {
       reports: allReports,
     });
     if (userName.toLowerCase() === oldName.toLowerCase()) {
-      setUserName(newName);
+      setUserName(savedName);
       const url = new URL(window.location.href);
-      url.searchParams.set('user', newName);
+      url.searchParams.set('user', savedName);
       window.history.replaceState({}, '', url.toString());
     }
-    showToast(`${newName}-এর প্রোফাইল ও ছবি স্থায়ীভাবে সেভ হয়েছে!`);
+    showToast(`${savedName}-এর প্রোফাইল ও ছবি স্থায়ীভাবে সেভ হয়েছে!`);
+  };
+
+  const handleDeleteMember = async (memberName: string) => {
+    if (!uid || !adminStatus.isAdmin) {
+      handleRequireAdmin();
+      return;
+    }
+    try {
+      await deleteMemberFromFirestore(memberName, allReports);
+      if (userName.toLowerCase() === memberName.trim().toLowerCase()) {
+        setUserName('Alif');
+        const url = new URL(window.location.href);
+        url.searchParams.set('user', 'Alif');
+        window.history.replaceState({}, '', url.toString());
+      }
+      showToast(`${memberName}-এর ডাটা মুছে ফেলা হয়েছে।`);
+    } catch {
+      showToast('সদস্য মুছে ফেলতে সমস্যা হয়েছে', 'error');
+    }
   };
 
   const handleCopyProfileLink = async (name: string) => {
@@ -839,6 +859,7 @@ export default function App() {
               handleChangeUserName(name);
               setActiveTab('report');
             }}
+            onDeleteMember={handleDeleteMember}
             onBackToReport={() => setActiveTab('report')}
             onCopySuccess={(msg) => showToast(msg)}
           />
@@ -873,8 +894,10 @@ export default function App() {
         open={profileModalTarget !== null}
         targetName={profileModalTarget ?? userName}
         currentAvatar={modalTargetAvatar}
+        isAdmin={adminStatus.isAdmin}
         onClose={() => setProfileModalTarget(null)}
         onSaveProfile={handleSaveProfile}
+        onDeleteMember={handleDeleteMember}
         onCopyProfileLink={handleCopyProfileLink}
       />
 

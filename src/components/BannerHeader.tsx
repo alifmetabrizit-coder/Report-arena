@@ -147,7 +147,7 @@ export const BannerHeader: React.FC<BannerHeaderProps> = ({
             <RefreshCw className={`w-4 h-4 ${isReloading ? 'animate-spin' : ''}`} />
           </button>
 
-          {knownUsers.length > 1 && (
+          {isAdmin && knownUsers.length > 1 && (
             <select
               aria-label="প্রোফাইল পরিবর্তন করুন"
               value={userName}
@@ -162,15 +162,17 @@ export const BannerHeader: React.FC<BannerHeaderProps> = ({
             </select>
           )}
 
-          <button
-            type="button"
-            onClick={() => onCopyProfileLink(userName)}
-            title="নিজের প্রোফাইলের ডাইরেক্ট লিংক কপি করুন"
-            className="press-feedback h-9 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700/80 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Link2 className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">লিংক কপি</span>
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => onCopyProfileLink(userName)}
+              title="প্রোফাইলের ডাইরেক্ট লিংক কপি করুন"
+              className="press-feedback h-9 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1A2234] dark:hover:bg-[#232D45] border border-slate-200 dark:border-slate-700/80 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Link2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">লিংক কপি</span>
+            </button>
+          )}
 
           <button
             type="button"

@@ -27,6 +27,8 @@ interface ShiftSummaryViewProps {
   profiles: Record<string, UserProfile>;
   targets: DailyTargets;
   selectedDate: string;
+  currentUserName: string;
+  isAdmin: boolean;
   onChangeSelectedDate: (date: string) => void;
   onSelectUser: (name: string) => void;
   onBackToReport: () => void;
@@ -49,6 +51,8 @@ export const ShiftSummaryView: React.FC<ShiftSummaryViewProps> = ({
   profiles,
   targets,
   selectedDate,
+  currentUserName,
+  isAdmin,
   onChangeSelectedDate,
   onSelectUser,
   onBackToReport,
@@ -287,13 +291,21 @@ export const ShiftSummaryView: React.FC<ShiftSummaryViewProps> = ({
                         avatar={member.avatar}
                         size="sm"
                       />
-                      <button
-                        type="button"
-                        onClick={() => onSelectUser(member.name)}
-                        className="font-bold text-sm text-slate-900 dark:text-white hover:text-[#2563EB] dark:hover:text-sky-400 transition-colors cursor-pointer"
-                      >
-                        {member.name}
-                      </button>
+                      {isAdmin ||
+                      member.name.toLowerCase() ===
+                        currentUserName.toLowerCase() ? (
+                        <button
+                          type="button"
+                          onClick={() => onSelectUser(member.name)}
+                          className="font-bold text-sm text-slate-900 dark:text-white hover:text-[#2563EB] dark:hover:text-sky-400 transition-colors cursor-pointer"
+                        >
+                          {member.name}
+                        </button>
+                      ) : (
+                        <span className="font-bold text-sm text-slate-900 dark:text-white">
+                          {member.name}
+                        </span>
+                      )}
 
                       <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
                         ·

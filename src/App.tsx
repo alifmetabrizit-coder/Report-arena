@@ -588,8 +588,17 @@ export default function App() {
             profiles={profiles}
             targets={targets}
             selectedDate={shiftDate}
+            currentUserName={userName}
+            isAdmin={adminStatus.isAdmin}
             onChangeSelectedDate={setShiftDate}
             onSelectUser={(name) => {
+              if (
+                !adminStatus.isAdmin &&
+                name.toLowerCase() !== userName.toLowerCase()
+              ) {
+                handleRequireAdmin();
+                return;
+              }
               handleChangeUserName(name);
               setActiveTab('report');
             }}
@@ -606,6 +615,13 @@ export default function App() {
             isAdmin={adminStatus.isAdmin}
             onRequireAdmin={handleRequireAdmin}
             onSelectUser={(name) => {
+              if (
+                !adminStatus.isAdmin &&
+                name.toLowerCase() !== userName.toLowerCase()
+              ) {
+                handleRequireAdmin();
+                return;
+              }
               handleChangeUserName(name);
               setActiveTab('report');
             }}

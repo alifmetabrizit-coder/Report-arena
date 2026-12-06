@@ -316,7 +316,9 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                   </th>
                   <th className="py-3 px-4 text-right">লিড রেট</th>
                   <th className="py-3 px-4 text-right">সর্বশেষ আপডেট</th>
-                  <th className="py-3 px-4 text-right">ব্যক্তিগত লিংক</th>
+                  {isAdmin && (
+                    <th className="py-3 px-4 text-right">ব্যক্তিগত লিংক</th>
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/70 text-sm">
@@ -392,13 +394,19 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                           </button>
 
                           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                            <button
-                              type="button"
-                              onClick={() => onSelectUser(entry.name)}
-                              className="font-bold text-slate-900 dark:text-slate-100 hover:text-[#2563EB] dark:hover:text-sky-400 transition-colors cursor-pointer"
-                            >
-                              {entry.name}
-                            </button>
+                            {isAdmin || isCurrent ? (
+                              <button
+                                type="button"
+                                onClick={() => onSelectUser(entry.name)}
+                                className="font-bold text-slate-900 dark:text-slate-100 hover:text-[#2563EB] dark:hover:text-sky-400 transition-colors cursor-pointer"
+                              >
+                                {entry.name}
+                              </button>
+                            ) : (
+                              <span className="font-bold text-slate-900 dark:text-slate-100">
+                                {entry.name}
+                              </span>
+                            )}
                             {isCurrent && (
                               <span className="text-xs font-semibold text-[#2563EB] dark:text-sky-400">
                                 (আপনি)
@@ -481,17 +489,19 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                                 : entry.lastUpdated,
                             )}
                       </td>
-                      <td className="py-3 px-4 text-right">
-                        <button
-                          type="button"
-                          onClick={() => onCopyProfileLink(entry.name)}
-                          title={`${entry.name}-এর ব্যক্তিগত লিংক কপি করুন`}
-                          className="press-feedback h-8 px-2.5 rounded-lg bg-white dark:bg-[#141C33] hover:bg-slate-200 dark:hover:bg-[#1D2847] border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-sky-300 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
-                        >
-                          <Link2 className="w-3.5 h-3.5" />
-                          <span>লিংক কপি</span>
-                        </button>
-                      </td>
+                      {isAdmin && (
+                        <td className="py-3 px-4 text-right">
+                          <button
+                            type="button"
+                            onClick={() => onCopyProfileLink(entry.name)}
+                            title={`${entry.name}-এর ব্যক্তিগত লিংক কপি করুন`}
+                            className="press-feedback h-8 px-2.5 rounded-lg bg-white dark:bg-[#141C33] hover:bg-slate-200 dark:hover:bg-[#1D2847] border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-sky-300 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                          >
+                            <Link2 className="w-3.5 h-3.5" />
+                            <span>লিংক কপি</span>
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   );
                 })}

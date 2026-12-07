@@ -312,6 +312,7 @@ export async function submitReportToFirestore(payload: {
       liveId,
       posts: toSafeInt(payload.metrics.posts),
       totalLead: toSafeInt(payload.metrics.totalLead),
+      idCreated: toSafeInt(payload.metrics.idCreated),
       note: payload.note.trim().slice(0, 300),
       submissionType: payload.submissionType === 'full' ? 'full' : 'quick',
       createdByUid: payload.uid,
@@ -443,6 +444,7 @@ export async function seedInitialDayShiftTeam(
       liveId: 26,
       posts: 31,
       totalLead: 18,
+      idCreated: 0,
     },
     {
       id: 'seed-dayshift-yeamin',
@@ -456,6 +458,7 @@ export async function seedInitialDayShiftTeam(
       liveId: 5,
       posts: 14,
       totalLead: 2,
+      idCreated: 0,
     },
     {
       id: 'seed-dayshift-abir',
@@ -469,6 +472,7 @@ export async function seedInitialDayShiftTeam(
       liveId: 15,
       posts: 25,
       totalLead: 12,
+      idCreated: 0,
     },
     {
       id: 'seed-dayshift-mahfuz',
@@ -482,6 +486,7 @@ export async function seedInitialDayShiftTeam(
       liveId: 15,
       posts: 38,
       totalLead: 62,
+      idCreated: 0,
     },
     {
       id: 'seed-dayshift-ratul',
@@ -495,6 +500,7 @@ export async function seedInitialDayShiftTeam(
       liveId: 20,
       posts: 34,
       totalLead: 32,
+      idCreated: 0,
     },
     {
       id: 'seed-dayshift-shourov',
@@ -508,6 +514,7 @@ export async function seedInitialDayShiftTeam(
       liveId: 13,
       posts: 22,
       totalLead: 8,
+      idCreated: 0,
     },
     {
       id: 'seed-dayshift-alif',
@@ -521,6 +528,7 @@ export async function seedInitialDayShiftTeam(
       liveId: 28,
       posts: 18,
       totalLead: 4,
+      idCreated: 0,
     },
   ];
 
@@ -540,6 +548,7 @@ export async function seedInitialDayShiftTeam(
         liveId: member.liveId,
         posts: member.posts,
         totalLead: member.totalLead,
+        idCreated: member.idCreated,
         note: 'Day Shift',
         submissionType: 'full',
         createdByUid: uid,
@@ -581,13 +590,29 @@ export function computeLeaderboardFromReports(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
     );
     const latest = sorted[0];
-    const totalLeads = userReports.reduce((sum, r) => sum + toSafeInt(r.totalLead), 0);
-    const totalPosts = userReports.reduce((sum, r) => sum + toSafeInt(r.posts), 0);
-    const totalDlSubmitted = userReports.reduce(
+
+    // Keep only the latest submission per calendar date so updating a report never double-counts totals
+    const latestPerDateMap = new Map<string, DailyReport>();
+    for (const r of sorted) {
+      if (!latestPerDateMap.has(r.reportDate)) {
+        latestPerDateMap.set(r.reportDate, r);
+      }
+    }
+    const uniqueDateReports = Array.from(latestPerDateMap.values());
+
+    const totalLeads = uniqueDateReports.reduce(
+      (sum, r) => sum + toSafeInt(r.totalLead),
+      0,
+    );
+    const totalPosts = uniqueDateReports.reduce(
+      (sum, r) => sum + toSafeInt(r.posts),
+      0,
+    );
+    const totalDlSubmitted = uniqueDateReports.reduce(
       (sum, r) => sum + toSafeInt(r.dlSubmitted),
       0,
     );
-    const totalDlSuccessful = userReports.reduce(
+    const totalDlSuccessful = uniqueDateReports.reduce(
       (sum, r) => sum + toSafeInt(r.dlSuccessful),
       0,
     );

@@ -8,6 +8,7 @@ export interface ReportMetrics {
   liveId: number;
   posts: number;
   totalLead: number;
+  idCreated: number;
 }
 
 export interface DailyReport extends ReportMetrics {

@@ -41,7 +41,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
   onOpenProfileModal,
   onBackToReport,
 }) => {
-  const [rankScope, setRankScope] = useState<'all' | 'today'>('all');
+  const [rankScope, setRankScope] = useState<'all' | 'today'>('today');
 
   const todayReportMap = useMemo(() => {
     const map = new Map<string, DailyReport>();

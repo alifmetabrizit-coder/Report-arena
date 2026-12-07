@@ -76,6 +76,7 @@ export function formatWhatsAppText(
   metrics: ReportMetrics,
   note?: string,
 ): string {
+  const idCreatedStr = String(metrics.idCreated ?? 0).padStart(2, '0');
   const lines = [
     `Date: ${formatReportDateDisplay(reportDate)}`,
     `Name: ${name.trim() || 'Anonymous'}`,
@@ -88,6 +89,7 @@ export function formatWhatsAppText(
     `7. Live ID: ${metrics.liveId}`,
     `8. Marketplace Posts: ${metrics.posts}`,
     `9. Leads Generated: ${metrics.totalLead}`,
+    `10. Id Created: ${idCreatedStr}`,
   ];
   if (note && note.trim()) {
     lines.push(`Note: ${note.trim()}`);

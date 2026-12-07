@@ -109,7 +109,7 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
 
   const previewRows: {
     prefix: string;
-    value: number;
+    value: number | string;
     valueClass?: string;
   }[] = [
     {prefix: '1. Total ID: ', value: metrics.totalId},
@@ -128,6 +128,11 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
       prefix: '9. Leads Generated: ',
       value: metrics.totalLead,
       valueClass: 'text-[#2563EB] dark:text-sky-400',
+    },
+    {
+      prefix: '10. Id Created: ',
+      value: String(metrics.idCreated ?? 0).padStart(2, '0'),
+      valueClass: 'text-violet-600 dark:text-violet-300',
     },
   ];
 
@@ -154,7 +159,7 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
                 দৈনিক সম্পূর্ণ রিপোর্ট ও WhatsApp ({userName})
               </h1>
               <span className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
-                · ৯টি ফিল্ড
+                · ১০টি ফিল্ড
               </span>
             </div>
             <p className="mt-0.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
@@ -194,7 +199,7 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
       {isExpanded && (
         <div className="p-4 sm:p-6 space-y-5">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
-            {/* Left 7 Columns: Controls & 9 Steppers */}
+            {/* Left 7 Columns: Controls & 10 Steppers */}
             <div className="xl:col-span-7 space-y-4 flex flex-col justify-between">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -242,7 +247,7 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <StepperInput
                   inputId="field-total-id"
                   label="১. সর্বমোট আইডি"
@@ -309,6 +314,14 @@ export const WhatsAppReportSection: React.FC<WhatsAppReportSectionProps> = ({
                   value={metrics.totalLead}
                   onChange={(v) => onChangeMetric('totalLead', v)}
                   accentClass="text-[#2563EB] dark:text-sky-400"
+                />
+                <StepperInput
+                  inputId="field-id-created"
+                  label="১০. নতুন আইডি তৈরি"
+                  subLabel="Id Created"
+                  value={metrics.idCreated}
+                  onChange={(v) => onChangeMetric('idCreated', v)}
+                  accentClass="text-violet-700 dark:text-violet-300"
                 />
               </div>
             </div>

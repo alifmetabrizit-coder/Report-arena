@@ -49,6 +49,9 @@
         "totalLead": {
           "type": "integer"
         },
+        "idCreated": {
+          "type": "integer"
+        },
         "note": {
           "type": "string",
           "maxLength": 300

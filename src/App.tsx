@@ -57,17 +57,33 @@ import {ProfileModal} from './components/ProfileModal';
 import {AdminModal} from './components/AdminModal';
 import {getTodayDateString} from './utils/formatters';
 
-const DEFAULT_METRICS: ReportMetrics = {
-  totalId: 34,
-  usaId: 20,
-  bdId: 14,
+const ZERO_METRICS: ReportMetrics = {
+  totalId: 0,
+  usaId: 0,
+  bdId: 0,
   warmupId: 0,
-  dlSubmitted: 10,
-  dlSuccessful: 8,
-  liveId: 28,
-  posts: 18,
-  totalLead: 4,
+  dlSubmitted: 0,
+  dlSuccessful: 0,
+  liveId: 0,
+  posts: 0,
+  totalLead: 0,
+  idCreated: 0,
 };
+
+function reportToMetrics(report: DailyReport): ReportMetrics {
+  return {
+    totalId: report.totalId,
+    usaId: report.usaId,
+    bdId: report.bdId,
+    warmupId: report.warmupId,
+    dlSubmitted: report.dlSubmitted,
+    dlSuccessful: report.dlSuccessful,
+    liveId: report.liveId,
+    posts: report.posts,
+    totalLead: report.totalLead,
+    idCreated: report.idCreated,
+  };
+}
 
 const ADMIN_UNLOCK_STORAGE_KEY = 'dayshift_admin_unlock';
 
@@ -129,7 +145,7 @@ export default function App() {
   const [isWhatsAppExpanded, setIsWhatsAppExpanded] = useState<boolean>(true);
   const [reportDate, setReportDate] = useState<string>(() => getTodayDateString());
   const [shiftDate, setShiftDate] = useState<string>(() => getTodayDateString());
-  const [metrics, setMetrics] = useState<ReportMetrics>(DEFAULT_METRICS);
+  const [metrics, setMetrics] = useState<ReportMetrics>(ZERO_METRICS);
   const [note, setNote] = useState<string>('');
 
   const [allReports, setAllReports] = useState<DailyReport[]>([]);
@@ -152,8 +168,9 @@ export default function App() {
   const [isSubmittingQuick, setIsSubmittingQuick] = useState<boolean>(false);
   const [isSubmittingFull, setIsSubmittingFull] = useState<boolean>(false);
   const [isSeedingTeam, setIsSeedingTeam] = useState<boolean>(false);
-  const [hasAppliedInitialMetrics, setHasAppliedInitialMetrics] =
-    useState<boolean>(false);
+  const [appliedMetricsForUser, setAppliedMetricsForUser] = useState<string | null>(
+    null,
+  );
   const [justSubmitted, setJustSubmitted] = useState<boolean>(false);
   const [bossModalOpen, setBossModalOpen] = useState<boolean>(false);
   const [celebrationOpen, setCelebrationOpen] = useState<boolean>(false);
@@ -281,6 +298,7 @@ export default function App() {
               liveId: toSafeInt(raw.liveId),
               posts: toSafeInt(raw.posts),
               totalLead: toSafeInt(raw.totalLead),
+              idCreated: toSafeInt(raw.idCreated),
               note: typeof raw.note === 'string' ? raw.note : '',
               submissionType:
                 raw.submissionType === 'full'
@@ -432,27 +450,34 @@ export default function App() {
     }
   }, [myMappedMemberName, isServerAdmin, isPinUnlocked, userName]);
 
-  // Apply active user's latest saved report metrics once on first data load
+  // Apply active user's saved report metrics (date match first, else user's latest, else 0)
+  // Re-runs cleanly if auto-mapping resolves to a different userName after initial load
   useEffect(() => {
-    if (hasAppliedInitialMetrics || allReports.length === 0) return;
-    const matched = allReports.find(
-      (r) => r.name.toLowerCase() === userName.toLowerCase(),
-    );
-    if (matched) {
-      setMetrics({
-        totalId: matched.totalId,
-        usaId: matched.usaId,
-        bdId: matched.bdId,
-        warmupId: matched.warmupId,
-        dlSubmitted: matched.dlSubmitted,
-        dlSuccessful: matched.dlSuccessful,
-        liveId: matched.liveId,
-        posts: matched.posts,
-        totalLead: matched.totalLead,
-      });
+    if (allReports.length === 0) return;
+    if (
+      appliedMetricsForUser &&
+      appliedMetricsForUser.toLowerCase() === userName.toLowerCase()
+    ) {
+      return;
     }
-    setHasAppliedInitialMetrics(true);
-  }, [allReports, userName, hasAppliedInitialMetrics]);
+    const lowerName = userName.toLowerCase();
+    const dateMatch = allReports.find(
+      (r) => r.name.toLowerCase() === lowerName && r.reportDate === reportDate,
+    );
+    const latestMatch = allReports.find((r) => r.name.toLowerCase() === lowerName);
+    const matched = dateMatch ?? latestMatch;
+
+    if (matched) {
+      setMetrics(reportToMetrics(matched));
+      if (dateMatch) {
+        setNote(dateMatch.note ?? '');
+      }
+    } else {
+      setMetrics(ZERO_METRICS);
+      setNote('');
+    }
+    setAppliedMetricsForUser(userName);
+  }, [allReports, userName, reportDate, isLoading, appliedMetricsForUser]);
 
   const targets: DailyTargets = useMemo(
     () => ({
@@ -514,39 +539,44 @@ export default function App() {
 
   const handleChangeUserName = (nextName: string) => {
     setUserName(nextName);
+    setAppliedMetricsForUser(nextName);
     setJustSubmitted(false);
     const url = new URL(window.location.href);
     url.searchParams.set('user', nextName);
     window.history.replaceState({}, '', url.toString());
-    const matchedLatest = allReports.find(
-      (r) => r.name.toLowerCase() === nextName.toLowerCase(),
+    const lowerNext = nextName.toLowerCase();
+    const dateMatch = allReports.find(
+      (r) => r.name.toLowerCase() === lowerNext && r.reportDate === reportDate,
     );
+    const matchedLatest =
+      dateMatch ?? allReports.find((r) => r.name.toLowerCase() === lowerNext);
     if (matchedLatest) {
-      setMetrics({
-        totalId: matchedLatest.totalId,
-        usaId: matchedLatest.usaId,
-        bdId: matchedLatest.bdId,
-        warmupId: matchedLatest.warmupId,
-        dlSubmitted: matchedLatest.dlSubmitted,
-        dlSuccessful: matchedLatest.dlSuccessful,
-        liveId: matchedLatest.liveId,
-        posts: matchedLatest.posts,
-        totalLead: matchedLatest.totalLead,
-      });
+      setMetrics(reportToMetrics(matchedLatest));
+      setNote(dateMatch?.note ?? '');
     } else {
-      setMetrics({
-        totalId: 0,
-        usaId: 0,
-        bdId: 0,
-        warmupId: 0,
-        dlSubmitted: 0,
-        dlSuccessful: 0,
-        liveId: 0,
-        posts: 0,
-        totalLead: 0,
-      });
+      setMetrics(ZERO_METRICS);
+      setNote('');
     }
     showToast(`প্রোফাইল এখন: ${nextName}`);
+  };
+
+  const handleChangeReportDate = (nextDate: string) => {
+    setReportDate(nextDate);
+    setJustSubmitted(false);
+    const lowerName = userName.toLowerCase();
+    const dateMatch = allReports.find(
+      (r) => r.name.toLowerCase() === lowerName && r.reportDate === nextDate,
+    );
+    if (dateMatch) {
+      setMetrics(reportToMetrics(dateMatch));
+      setNote(dateMatch.note ?? '');
+    } else {
+      const latestMatch = allReports.find(
+        (r) => r.name.toLowerCase() === lowerName,
+      );
+      setMetrics(latestMatch ? reportToMetrics(latestMatch) : ZERO_METRICS);
+      setNote('');
+    }
   };
 
   const handleQuickLiveChange = (nextLive: number) => {
@@ -587,6 +617,7 @@ export default function App() {
       liveId: 0,
       posts: 0,
       totalLead: 0,
+      idCreated: 0,
     });
     setNote('');
     showToast('সব ফিল্ড ০ করা হয়েছে');
@@ -930,7 +961,7 @@ export default function App() {
             <WhatsAppReportSection
               userName={userName}
               reportDate={reportDate}
-              onChangeReportDate={setReportDate}
+              onChangeReportDate={handleChangeReportDate}
               metrics={metrics}
               onChangeMetric={handleMetricChange}
               onResetAll={handleResetAll}

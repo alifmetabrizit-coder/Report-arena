@@ -48,7 +48,7 @@ service cloud.firestore {
       data.keys().hasOnly([
         'id', 'name', 'reportDate', 'totalId', 'usaId', 'bdId',
         'warmupId', 'dlSubmitted', 'dlSuccessful', 'liveId',
-        'posts', 'totalLead', 'note', 'submissionType',
+        'posts', 'totalLead', 'idCreated', 'note', 'submissionType',
         'createdByUid', 'teamId', 'createdAt'
       ]) &&
       data.id is string && data.id == reportId && data.id.size() >= 1 && data.id.size() <= 128 &&
@@ -63,6 +63,7 @@ service cloud.firestore {
       isValidCount(data.liveId) &&
       isValidCount(data.posts) &&
       isValidCount(data.totalLead) &&
+      (!('idCreated' in data) || isValidCount(data.idCreated)) &&
       data.note is string && data.note.size() <= 300 &&
       data.submissionType is string && (data.submissionType == 'quick' || data.submissionType == 'full') &&
       data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
@@ -150,7 +151,7 @@ service cloud.firestore {
             incoming().diff(existing()).affectedKeys().hasOnly([
               'totalId', 'usaId', 'bdId', 'warmupId',
               'dlSubmitted', 'dlSuccessful', 'liveId',
-              'posts', 'totalLead', 'note', 'submissionType'
+              'posts', 'totalLead', 'idCreated', 'note', 'submissionType'
             ])
           )
         );
